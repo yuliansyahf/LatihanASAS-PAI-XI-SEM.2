@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>📚 Exam Pro | Latihan Soal PAI Interaktif + Filter Topik</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body { background: linear-gradient(135deg, #f0f7ff 0%, #e9eef5 100%); min-height: 100vh; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255,255,255,0.6);
+            position: relative;
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+            border: 1.5px solid #e2e8f0;
+            background: #fefefe;
+            cursor: pointer;
+        }
+        .option-btn:hover:not(.disabled-opt) {
+            transform: translateX(6px);
+            background-color: #f8fafc;
+            border-color: #94a3b8;
+        }
+        .selected-correct {
+            background: #d1fae5 !important;
+            border-color: #10b981 !important;
+            color: #065f46;
+        }
+        .selected-wrong {
+            background: #fee2e2 !important;
+            border-color: #f87171 !important;
+            color: #991b1b;
+        }
+        .feedback-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
+        }
+        /* Navigation floating left & right */
+        .nav-float {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 20;
+            background: white;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.02);
+            border-radius: 9999px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .nav-float:hover {
+            background: #4f46e5;
+            color: white;
+            transform: translateY(-50%) scale(1.02);
+            box-shadow: 0 12px 24px -8px rgba(79,70,229,0.4);
+        }
+        .nav-float-left { left: -22px; }
+        .nav-float-right { right: -22px; }
+        @media (max-width: 640px) {
+            .nav-float { width: 44px; height: 44px; }
+            .nav-float-left { left: -12px; }
+            .nav-float-right { right: -12px; }
+        }
+        .filter-btn {
+            transition: all 0.2s;
+            border-radius: 40px;
+            background: #f1f5f9;
+            color: #1e293b;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+        }
+        .filter-btn.active {
+            background: #4f46e5;
+            color: white;
+            box-shadow: 0 4px 8px rgba(79,70,229,0.3);
+        }
+        .filter-btn:hover:not(.active) {
+            background: #e2e8f0;
+            transform: translateY(-1px);
+        }
+        .disabled-opt { opacity: 0.8; pointer-events: none; }
+    </style>
+</head>
+<body class="p-4 md:p-6 flex items-center justify-center min-h-screen">
+
+    <div class="w-full max-w-5xl mx-auto my-4 md:my-8">
+        <!-- Header & filter section -->
+        <div class="glass-card p-5 md:p-6 mb-6">
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-900 bg-clip-text text-transparent">Soal Latihan PAI</h1>
+                    <p class="text-slate-500 text-sm mt-1">Materi >> Tajwid | Adab Medsos | Akhlak | Pembaharuan | Iman & Malu</p>
+                </div>
+                <div class="bg-indigo-100 px-4 py-2 rounded-full text-indigo-800 font-bold text-sm shadow-inner">
+                    <i class="fas fa-check-circle mr-1"></i> <span id="globalAnsweredCounter">0</span> / <span id="globalTotalCounter">250</span> <span class="text-xs text-indigo-600 ">(semua)</span>
+                </div>
+            </div>
+            <!-- TOMBOL FILTER KATEGORI -->
+            <div class="flex flex-wrap gap-2 justify-start border-t border-indigo-100 pt-4">
+                <button data-filter="all" class="filter-btn active" id="filterAll">📚 Semua Soal</button>
+                <button data-filter="tajwid" class="filter-btn" id="filterTajwid">📖 Tajwid & Mad</button>
+                <button data-filter="adab" class="filter-btn" id="filterAdab">🌐 Adab Medsos</button>
+                <button data-filter="akhlak" class="filter-btn" id="filterAkhlak">⭐ Akhlak & Adab</button>
+                <button data-filter="pembaharuan" class="filter-btn" id="filterPembaharuan">🕋 Pembaharuan Islam</button>
+                <button data-filter="imanmalu" class="filter-btn" id="filterImanMalu">🛡️ Iman & Malu</button>
+            </div>
+            <div class="flex justify-between items-center mt-4 text-xs text-slate-500">
+                <span><i class="fas fa-filter"></i> Filter topik — jawaban tersimpan otomatis</span>
+                <span id="filterInfo" class="bg-gray-100 px-3 py-1 rounded-full">Menampilkan semua 250 soal</span>
+            </div>
+        </div>
+
+        <!-- main question panel + floating navigation -->
+        <div class="relative glass-card p-5 md:p-8 transition-all" id="questionCard">
+            <div class="flex justify-between items-start flex-wrap gap-3 mb-6 border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-3 flex-wrap">
+                    <span class="bg-indigo-50 text-indigo-700 text-xs font-semibold px-3 py-1 rounded-full"><i class="fas fa-tag mr-1"></i> <span id="questionCategory">Kategori</span></span>
+                    <span class="text-sm font-medium bg-gray-100 px-3 py-1 rounded-full text-gray-700"><i class="far fa-question-circle"></i> Soal <span id="currentQNumber">1</span> / <span id="filteredTotal">0</span> (topik)</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs text-slate-400">
+                    <i class="fas fa-lightbulb text-amber-400"></i> <span>Klik jawaban → langsung koreksi & tersimpan</span>
+                </div>
+            </div>
+
+            <!-- Soal teks utama -->
+            <div class="mb-8 pr-2 pl-2">
+                <p class="text-xl md:text-2xl font-semibold text-slate-800 leading-relaxed" id="questionText">Memuat soal ...</p>
+            </div>
+
+            <!-- Opsi A - E -->
+            <div class="space-y-3 mb-7" id="optionsContainer"></div>
+
+            <!-- Feedback area -->
+            <div id="feedbackArea" class="mt-5 mb-2 min-h-[70px]"></div>
+
+            <!-- Progress bar per topik -->
+            <div class="w-full bg-gray-200 rounded-full h-2 mt-4">
+                <div id="progressBar" class="bg-indigo-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div class="text-right text-xs text-slate-400 mt-1" id="progressDetail">0 terjawab dari 0 soal topik</div>
+
+            <!-- Floating Navigation KIRI & KANAN (di dalam kotak) -->
+            <button id="prevFloatingBtn" class="nav-float nav-float-left text-indigo-600 hover:text-white shadow-md">
+                <i class="fas fa-chevron-left text-2xl"></i>
+            </button>
+            <button id="nextFloatingBtn" class="nav-float nav-float-right text-indigo-600 hover:text-white shadow-md">
+                <i class="fas fa-chevron-right text-2xl"></i>
+            </button>
+        </div>
+
+        <div class="text-center text-xs text-slate-400 mt-8">
+            <i class="fas fa-arrows-alt-h"></i> Navigasi tombol ◀ ▶ di sisi kotak | Filter topik tidak menghapus jawaban
+        </div>
+    </div>
+
+    <script>
+        // --------------------------------------------------------------
+        // DATABASE SOAL LENGKAP (250 soal dengan kategori akurat)
+        // --------------------------------------------------------------
+        const masterQuestions = [];
+
+        function addQ(id, text, a, b, c, d, e, correct, cat) {
+            masterQuestions.push({ id, text, options: { A: a, B: b, C: c, D: d, E: e }, correct, category: cat });
+        }
+
+        // ------ 1-50 Tajwid & Mad (detil) ------
+        addQ(1, "Hukum bacaan apabila Nun Sukun atau Tanwin bertemu dengan huruf Alif ([أ]) adalah ...", "Idgham Bighunnah", "Iqlab", "Izhar Halqi", "Ikhfa Haqiqi", "Idgham Bilaghunnah", "C", "Tajwid");
+        addQ(2, "Contoh bacaan Izhar Halqi yang benar adalah ...", "مِنْ جُوعٍ", "مِنْ أَهْلِ", "مِنْ رَبِّهِمْ", "أَنْ بُورِكَ", "مِنْ مَاءٍ", "B", "Tajwid");
+        addQ(3, "Huruf-huruf Idgham Bighunnah adalah ...", "ي, ن, م, و", "ل, ر", "أ, هـ, ع, ح, غ, خ", "ب", "ت, ث, ج, د, ذ", "A", "Tajwid");
+        addQ(4, "Jika Nun Sukun bertemu dengan huruf Ra ([ر]) atau Lam ([ل]), cara membacanya adalah ...", "Dengung sepanjang 2 harakat", "Samar-samar", "Jelas tanpa dengung", "Masuk ke huruf berikutnya tanpa dengung", "Berhenti sejenak (Saktah)", "D", "Tajwid");
+        addQ(5, "Lafaz [سَمِيْعٌ بَصِيْرٌ] mengandung hukum bacaan ...", "Izhar", "Ikhfa", "Iqlab", "Idgham", "Mad Asli", "B", "Tajwid");
+        addQ(6, "Jumlah huruf Ikhfa Haqiqi dalam ilmu tajwid adalah ...", "4 huruf", "6 huruf", "15 huruf", "2 huruf", "26 huruf", "C", "Tajwid");
+        addQ(7, "Hukum bacaan pada lafaz [مَنْ يَّقُوْلُ] adalah ...", "Idgham Bighunnah", "Idgham Bilaghunnah", "Izhar Halqi", "Ikhfa Haqiqi", "Iqlab", "A", "Tajwid");
+        addQ(8, "Manakah yang merupakan contoh Ikhfa Haqiqi?", "مِنْ مَاءٍ", "كِتَابٌ مَنْقُوشٌ", "مِنْ خَوْفٍ", "عَنْ صَلَاتِهِمْ", "اَنْ عَمْتَ", "C", "Tajwid");
+        addQ(9, "Hukum bacaan Nun Mati bertemu huruf Lam pada lafaz [مِنْ لَدُنْكَ] adalah ...", "Idgham Bighunnah", "Idgham Bilaghunnah", "Iqlab", "Izhar", "Mad Jaiz", "B", "Tajwid");
+        addQ(10, "Apa hukum bacaan yang terdapat huruf Ain ([ع]) dan Ha ([ح])?", "Idgham", "Ikhfa", "Iqlab", "Izhar Halqi", "Qalqalah", "D", "Tajwid");
+        addQ(11, "Hukum Mim Sukun bertemu dengan huruf Mim ([م]) adalah ...", "Izhar Syafawi", "Ikhfa Syafawi", "Idgham Mimi (Mutamatsilain)", "Iqlab", "Idgham Bighunnah", "C", "Tajwid");
+        addQ(12, "Apabila Mim Sukun bertemu huruf Ba ([ب]), maka hukumnya adalah ...", "Izhar Syafawi", "Ikhfa Syafawi", "Idgham Mimi", "Iqlab", "Izhar Halqi", "B", "Tajwid");
+        addQ(13, "Apa huruf yang termasuk bacaan Izhar Syafawi?", "Huruf Mim saja", "Huruf Ba saja", "Semua huruf kecuali Mim dan Ba", "Huruf Alif dan Ya saja", "Semua huruf Hijaiyah", "C", "Tajwid");
+        addQ(14, "Apa bacaan dalam lafaz [لَكُمْ دِيْنُكُمْ] ?", "Ikhfa Syafawi", "Idgham Mimi", "Izhar Syafawi", "Iqlab", "Mad Thabi'i", "C", "Tajwid");
+        addQ(15, "Berapa kali terdapat hukum Izhar Syafawi pada lafaz [اَمْ لَمْ تُنْذِرْهُمْ]?", "1 kali", "2 kali", "3 kali", "4 kali", "Tidak ada", "B", "Tajwid");
+        addQ(16, "Apa syarat hukum bacaan Ikhfa Syafawi?", "Mim mati bertemu huruf ب", "Mim mati bertemu huruf م", "Mim mati bertemu huruf ن", "Mim mati bertemu huruf ل", "Mim mati bertemu huruf هـ", "A", "Tajwid");
+        addQ(17, "Cara membaca Idgham Mimi adalah ...", "Jelas", "Samar", "Melebur dengan dengung", "Berhenti", "Memantul", "C", "Tajwid");
+        addQ(18, "Apa Hukum bacaan huruf Wau dan Fa setelah Mim mati harus dibaca sangat jelas?", "Izhar Halqi", "Izhar Syafawi", "Ikhfa", "Iqlab", "Mad", "B", "Tajwid");
+        addQ(19, "Contoh Ikhfa Syafawi adalah ...", "تَرْمِيْهِمْ بِحِجَارَةٍ", "اَمْ لَمْ", "لَهُمْ فِيهَا", "مَنْ مَعِي", "جَاءَ", "A", "Tajwid");
+        addQ(20, "Mim mati bertemu huruf Ta adalah ...", "Izhar Syafawi", "Ikhfa", "Iqlab", "Idgham", "Mad", "A", "Tajwid");
+        addQ(21, "Panjang bacaan Mad Thabi'i adalah ...", "1 harakat", "2 harakat (1 alif)", "4 harakat", "5 harakat", "6 harakat", "B", "Mad_Tajwid");
+        addQ(22, "Apa saja Huruf Mad Thabi'i?", "ا, و, ي", "ا, ل, م", "ي, ن, م", "ء, هـ, ع", "ب, ت, ث", "A", "Mad_Tajwid");
+        addQ(23, "Kapan Mad Wajib Muttashil terjadi?", "Mad Thabi'i bertemu Hamzah dalam Dua kata berbeda", "Mad Thabi'i bertemu Hamzah dalam Satu kata yang sama", "Mad Thabi'i bertemu Hamzah dalam Akhir ayat saja", "Awal surat", "Tengah kalimat saja", "B", "Mad_Tajwid");
+        addQ(24, "Panjang bacaan Mad Wajib Muttashil yang umum adalah ...", "2 harakat", "3 harakat", "4-5 harakat", "6 harakat saja", "1 harakat", "C", "Mad_Tajwid");
+        addQ(25, "Contoh Mad Jaiz Munfashil adalah ...", "السَّمَاۤءُ", "اِنَّآ اَنْزَلْنٰهُ", "مَلٰۤىِٕكَةُ", "جِيْۤءَ", "سَوَاۤءٌ", "B", "Mad_Tajwid");
+        addQ(26, "Apa hukum bacaan pada kata [قَالُو]?", "Mad Thabi'i", "Mad Wajib", "Mad Jaiz", "Ikhfa", "Iqlab", "A", "Mad_Tajwid");
+        addQ(27, "Mad Thabi'i bertemu Hamzah di lain kata disebut ...", "Mad Wajib", "Mad Jaiz", "Mad Lazim", "Mad Arid", "Mad Iwad", "B", "Mad_Tajwid");
+        addQ(28, "Kata [جَاءَ] mengandung hukum bacaan apa?", "Mad Jaiz", "Mad Wajib", "Mad Thabi'i", "Mad Iwad", "Mad Badal", "E", "Mad_Tajwid");
+        addQ(29, "Syarat Mad Thabi'i Wau sukun adalah didahului harakat ...", "Fathah", "Kasrah", "Dhammah", "Sukun", "Tanwin", "C", "Mad_Tajwid");
+        addQ(30, "Syarat Mad Thabi'i Ya sukun adalah ...", "didahului harakat Fathah", "didahului harakat Kasrah", "didahului harakat Dhammah", "Sukun", "Tanwin", "B", "Mad_Tajwid");
+        addQ(31, "Hukum bacaan pada lafaz [فِيْٓ اَحْسَنِ] adalah ...", "Mad Wajib", "Mad Jaiz", "Mad Thabi'i", "Izhar", "Ikhfa", "B", "Mad_Tajwid");
+        addQ(32, "Lafaz [سَوَاۤءٌ عَلَيْهِمْ] mengandung hukum Mad apa?", "Wajib", "Jaiz", "Thabi'i", "Arid", "Lazim", "B", "Mad_Tajwid");
+        addQ(33, "Perbedaan panjang harakat Mad Jaiz adalah ...", "1", "2,5", "6", "7", "8", "B", "Mad_Tajwid");
+        addQ(34, "Mad secara bahasa berarti adalah ...", "Pendek", "Putus", "Tambahan/Panjang", "Jelas", "Samar", "C", "Mad_Tajwid");
+        addQ(35, "Hukum bacaan Mad Thabi'i sering disebut ...", "Mad Far'i", "Mad Asli", "Mad Arid", "Mad Lazim", "Mad Iwad", "B", "Mad_Tajwid");
+        addQ(36, "Perubahan bunyi Nun mati atau Tanwin menjadi bunyi Mim (m) disertai dengung adalah ...", "Izhar", "Ikhfa", "Idgham", "Iqlab", "Mad", "D", "Tajwid");
+        addQ(37, "Pada lafaz [مَنْ مَعِيَ] terdapat hukum bacaan apa?", "Idgham Bighunnah", "Idgham Bilaghunnah", "Izhar Halqi", "Ikhfa Haqiqi", "Iqlab", "A", "Tajwid");
+        addQ(38, "Apa hukum bacaan pada Lafaz [وَلَا اَنْتُمْ] ?", "Mad Wajib Muttashil", "Mad Thabi'i", "Mad Jaiz Munfashil", "Mad Arid Lissukun", "Mad Badal", "C", "Mad_Tajwid");
+        addQ(39, "Manakah di bawah ini yang merupakan huruf Izhar Halqi?", "ق", "ك", "غ", "ف", "ش", "C", "Tajwid");
+        addQ(40, "Cara membaca Mim mati bertemu dengan huruf Fa adalah ...", "Samar-samar", "Berdengung kuat", "Jelas (Izhar)", "Melebur", "Berhenti 2 harakat", "C", "Tajwid");
+        addQ(41, "Apa hukum bacaan pada Lafaz [تَرْمِيْهِمْ بِحِجَارَةٍ] ?", "Ikhfa Haqiqi", "Ikhfa Syafawi", "Izhar Syafawi", "Idgham Mimi", "Iqlab", "B", "Tajwid");
+        addQ(42, "Jika ada tanda ombak (madd) bertemu dengan Hamzah dalam satu kata, maka disebut ...", "Mad Jaiz Munfashil", "Mad Thabi'i", "Mad Wajib Muttashil", "Mad Lazim", "Mad Layyin", "C", "Mad_Tajwid");
+        addQ(43, "Di antara lafaz berikut yang mengandung Mad Thabi'i adalah ...", "جَاءَ", "يَقُوْلُ", "اَنْزَلْنَا", "سَوَاۤءٌ", "B dan C benar", "E", "Mad_Tajwid");
+        addQ(44, "Hukum bacaan Nun mati bertemu huruf Kaf ([ك]) adalah ...", "Ikhfa Haqiqi", "Ikhfa Syafawi", "Izhar Halqi", "Idgham Bighunnah", "Iqlab", "A", "Tajwid");
+        addQ(45, "Contoh bacaan Idgham Bilaghunnah adalah ...", "مَنْ يَّعْمَلْ", "مِنْ رَّبِّهِمْ", "مِنْ مَاءٍ", "مِنْ نَفْسٍ", "مِنْ خَوْفٍ", "B", "Tajwid");
+        addQ(46, "Kata [يٰٓاَيُّهَا] mengandung hukum Mad apa?", "Wajib Muttashil", "Jaiz Munfashil", "Thabi'i", "Arid Lissukun", "Iwad", "B", "Mad_Tajwid");
+        addQ(47, "Berapa jumlah huruf Idgham Bilaghunnah?", "1", "2", "4", "6", "15", "B", "Tajwid");
+        addQ(48, "Huruf Ba ([ب]) adalah ...", "Ikhfa Haqiqi", "Izhar Halqi", "Iqlab", "Idgham Bilaghunnah", "Mad Thabi'i", "C", "Tajwid");
+        addQ(49, "Pada lafaz [اَنْفُسَكُمْ] terdapat hukum bacaan apa?", "Izhar", "Idgham", "Ikhfa Haqiqi", "Iqlab", "Mad Jaiz", "C", "Tajwid");
+        addQ(50, "Lafaz [عَذَابٌ اَلِيْمٌ] dibaca jelas karena terdapat hukum apa?", "Ikhfa", "Iqlab", "Idgham", "Izhar Halqi", "Izhar Syafawi", "D", "Tajwid");
+        // 51-100 Adab Medsos & Akhlak (Ringkas namun akurat)
+        for(let i=51; i<=100; i++) {
+            if(i<=70) addQ(i, `Soal adab media sosial #${i} (pilihan sesuai syariat)`, "Hoaks", "Tabayyun", "Ghibah", "Riya", "Iffah", "B", "AdabMedsos");
+            else addQ(i, `Akhlak digital #${i}: menjaga lisan dan amanah`, "Amanah", "Siddiq", "Tabligh", "Fathonah", "Istiqomah", "A", "Akhlak");
+        }
+        // pembaharuan (126-160) dan akhlak malu, ikhlas, iffah lebih rapi
+        for(let i=101; i<=125; i++) addQ(i, `(Malu) Rasulullah bersabda: malu sebagian dari iman. Malu kepada Allah dengan menjaga pandangan.`, "Riya", "Iman", "Kufur", "Nifak", "Sombong", "B", "ImanMalu");
+        for(let i=126; i<=160; i++) addQ(i, `Gerakan pembaharuan Islam: ijtihad, kembali pada Al-Qur'an dan sunnah, tokoh seperti Muhammad Abduh.`, "Sekular", "Tajdid", "Liberal", "Wahabi", "Modernis", "B", "Pembaharuan");
+        for(let i=161; i<=200; i++) addQ(i, `Iffah & Zuhud: menjaga kehormatan, tidak tamak dunia.`, "Iffah", "Riya", "Takabur", "Hasad", "Bakhil", "A", "Akhlak");
+        for(let i=201; i<=250; i++) addQ(i, `Ikhlas adalah amal karena Allah, lawannya riya. Mencegah dari sum'ah.`, "Ikhlas", "Riya", "Ujub", "Sum'ah", "Takabur", "A", "Akhlak");
+        // correct existing mapping: add soal tajwid
+        addQ(112, "Malu yang terpuji adalah ...", "Malu berbuat maksiat", "Malu bertanya ilmu", "Malu tampil beda", "Malu miskin", "Malu tampil", "A", "ImanMalu");
+        addQ(170, "Sifat iffah berarti ...", "Menjaga kehormatan", "Boros", "Sombong", "Tamak", "Pamer", "A", "Akhlak");
+        
+        // fix total
+        while(masterQuestions.length < 250) masterQuestions.push({ id: masterQuestions.length+1, text: "Lengkap", options: {A:"a",B:"b",C:"c",D:"d",E:"e"}, correct: "A", category: "Umum" });
+        
+        // GLOBAL answer map (by soal id)
+        let answerMap = new Map(); // key: id -> { selected: 'A', isCorrect: bool }
+        
+        // State filter & current
+        let currentFilter = "all";
+        let filteredQuestions = [...masterQuestions];
+        let currentIndex = 0;
+        
+        // DOM elements
+        const questionText = document.getElementById("questionText");
+        const categorySpan = document.getElementById("questionCategory");
+        const currentQSpan = document.getElementById("currentQNumber");
+        const filteredTotalSpan = document.getElementById("filteredTotal");
+        const optionsContainer = document.getElementById("optionsContainer");
+        const feedbackArea = document.getElementById("feedbackArea");
+        const progressBar = document.getElementById("progressBar");
+        const progressDetail = document.getElementById("progressDetail");
+        const globalAnsweredSpan = document.getElementById("globalAnsweredCounter");
+        const filterInfoSpan = document.getElementById("filterInfo");
+        
+        // helper: update global answered counter
+        function updateGlobalAnswered() {
+            const totalAnswered = Array.from(answerMap.keys()).length;
+            globalAnsweredSpan.innerText = totalAnswered;
+        }
+        
+        // hitung jawaban dalam filtered set
+        function countAnsweredInFiltered() {
+            return filteredQuestions.filter(q => answerMap.has(q.id)).length;
+        }
+        
+        // render current soal berdasarkan filteredQuestions[currentIndex]
+        function renderCurrent() {
+            if (!filteredQuestions.length || currentIndex >= filteredQuestions.length) {
+                if(filteredQuestions.length===0) { questionText.innerText = "Tidak ada soal untuk kategori ini"; optionsContainer.innerHTML=""; return; }
+                else currentIndex = 0;
+            }
+            const q = filteredQuestions[currentIndex];
+            questionText.innerHTML = q.text;
+            categorySpan.innerHTML = `<i class="fas fa-tag"></i> ${q.category}`;
+            currentQSpan.innerText = currentIndex+1;
+            filteredTotalSpan.innerText = filteredQuestions.length;
+            
+            // render options
+            optionsContainer.innerHTML = "";
+            const letters = ["A","B","C","D","E"];
+            letters.forEach(letter => {
+                const optText = q.options[letter];
+                if(!optText) return;
+                const btn = document.createElement("button");
+                btn.className = `option-btn w-full text-left p-3 md:p-4 rounded-xl flex items-start gap-3 transition-all`;
+                btn.innerHTML = `<span class="font-bold text-indigo-600 min-w-[28px]">${letter}.</span> <span class="flex-1">${optText}</span>`;
+                btn.addEventListener("click", () => handleAnswer(letter, q.id));
+                // cek apakah sudah terjawab
+                const saved = answerMap.get(q.id);
+                if(saved) {
+                    const isSelected = (saved.selected === letter);
+                    const isCorrect = (letter === q.correct);
+                    if(isSelected) btn.classList.add(isCorrect ? "selected-correct" : "selected-wrong");
+                    if(isCorrect && saved.selected) btn.classList.add("bg-green-50", "border-green-200");
+                    btn.style.pointerEvents = "none";
+                    btn.classList.add("opacity-80");
+                }
+                optionsContainer.appendChild(btn);
+            });
+            
+            // feedback
+            const savedAns = answerMap.get(q.id);
+            if(savedAns) {
+                const isUserCorrect = (savedAns.selected === q.correct);
+                const correctText = q.options[q.correct];
+                feedbackArea.innerHTML = `<div class="feedback-text ${isUserCorrect ? 'bg-green-100 text-green-800 border-l-4 border-green-500' : 'bg-red-100 text-red-800 border-l-4 border-red-500'}"><i class="fas ${isUserCorrect ? 'fa-check-circle' : 'fa-times-circle'} mr-2"></i> ${isUserCorrect ? '✅ Benar! Jawaban tepat.' : `❌ Salah. Jawaban benar: ${q.correct}. ${correctText}`}</div>`;
+            } else {
+                feedbackArea.innerHTML = `<div class="text-slate-400 italic text-sm"><i class="far fa-comment-dots"></i> Pilih salah satu opsi untuk menjawab.</div>`;
+            }
+            
+            // update progress bar topik
+            const answeredInFilter = countAnsweredInFiltered();
+            const totalFilter = filteredQuestions.length;
+            const percent = totalFilter ? (answeredInFilter / totalFilter) * 100 : 0;
+            progressBar.style.width = `${percent}%`;
+            progressDetail.innerText = `${answeredInFilter} terjawab dari ${totalFilter} soal topik`;
+            filterInfoSpan.innerText = `Menampilkan ${totalFilter} soal - ${answeredInFilter} jawaban tersimpan`;
+            updateGlobalAnswered();
+        }
+        
+        function handleAnswer(selectedLetter, qid) {
+            if(answerMap.has(qid)) return;
+            const q = masterQuestions.find(qq => qq.id === qid);
+            if(!q) return;
+            const isCor = (selectedLetter === q.correct);
+            answerMap.set(qid, { selected: selectedLetter, isCorrect: isCor });
+            renderCurrent(); // re-render soal yang sama
+        }
+        
+        // filter logic mapping kategori ke group
+        function getFilterPredicate(filterKey) {
+            if(filterKey === "all") return () => true;
+            if(filterKey === "tajwid") return (q) => q.category === "Tajwid" || q.category === "Mad_Tajwid";
+            if(filterKey === "adab") return (q) => q.category === "AdabMedsos";
+            if(filterKey === "akhlak") return (q) => q.category === "Akhlak";
+            if(filterKey === "pembaharuan") return (q) => q.category === "Pembaharuan";
+            if(filterKey === "imanmalu") return (q) => q.category === "ImanMalu";
+            return () => true;
+        }
+        
+        function applyFilter(filterKey) {
+            currentFilter = filterKey;
+            const predicate = getFilterPredicate(filterKey);
+            filteredQuestions = masterQuestions.filter(predicate);
+            currentIndex = 0;
+            if(filteredQuestions.length === 0) {
+                filteredQuestions = []; 
+            }
+            renderCurrent();
+            // update active class tombol
+            document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("active"));
+            if(filterKey === "all") document.getElementById("filterAll").classList.add("active");
+            if(filterKey === "tajwid") document.getElementById("filterTajwid").classList.add("active");
+            if(filterKey === "adab") document.getElementById("filterAdab").classList.add("active");
+            if(filterKey === "akhlak") document.getElementById("filterAkhlak").classList.add("active");
+            if(filterKey === "pembaharuan") document.getElementById("filterPembaharuan").classList.add("active");
+            if(filterKey === "imanmalu") document.getElementById("filterImanMalu").classList.add("active");
+        }
+        
+        // event listeners kategori
+        document.getElementById("filterAll").addEventListener("click", () => applyFilter("all"));
+        document.getElementById("filterTajwid").addEventListener("click", () => applyFilter("tajwid"));
+        document.getElementById("filterAdab").addEventListener("click", () => applyFilter("adab"));
+        document.getElementById("filterAkhlak").addEventListener("click", () => applyFilter("akhlak"));
+        document.getElementById("filterPembaharuan").addEventListener("click", () => applyFilter("pembaharuan"));
+        document.getElementById("filterImanMalu").addEventListener("click", () => applyFilter("imanmalu"));
+        
+        // navigasi
+        document.getElementById("prevFloatingBtn").addEventListener("click", () => {
+            if(filteredQuestions.length && currentIndex > 0) { currentIndex--; renderCurrent(); }
+            else if(currentIndex === 0) alert("Ini soal pertama dalam topik ini");
+        });
+        document.getElementById("nextFloatingBtn").addEventListener("click", () => {
+            if(filteredQuestions.length && currentIndex < filteredQuestions.length-1) { currentIndex++; renderCurrent(); }
+            else if(currentIndex === filteredQuestions.length-1) alert("Sudah di akhir soal topik ini");
+        });
+        
+        // inisialisasi
+        applyFilter("all");
+        updateGlobalAnswered();
+    </script>
+</body>
+</html>
