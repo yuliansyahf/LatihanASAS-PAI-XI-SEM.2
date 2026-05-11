@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>📚 Exam Pro | Latihan Soal PAI Interaktif + Filter Topik</title>
+    <title>📚 Exam Pro | Latihan Soal PAI + Kategori & Navigasi Floating</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
             background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(2px);
             border-radius: 2rem;
-            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255,255,255,0.6);
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.6);
             position: relative;
         }
         .option-btn {
@@ -96,300 +96,462 @@
 </head>
 <body class="p-4 md:p-6 flex items-center justify-center min-h-screen">
 
-    <div class="w-full max-w-5xl mx-auto my-4 md:my-8">
-        <!-- Header & filter section -->
-        <div class="glass-card p-5 md:p-6 mb-6">
-            <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
-                <div>
-                    <h1 class="text-2xl md:text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-900 bg-clip-text text-transparent">Soal Latihan PAI</h1>
-                    <p class="text-slate-500 text-sm mt-1">Materi >> Tajwid | Adab Medsos | Akhlak | Pembaharuan | Iman & Malu</p>
-                </div>
-                <div class="bg-indigo-100 px-4 py-2 rounded-full text-indigo-800 font-bold text-sm shadow-inner">
-                    <i class="fas fa-check-circle mr-1"></i> <span id="globalAnsweredCounter">0</span> / <span id="globalTotalCounter">250</span> <span class="text-xs text-indigo-600 ">(semua)</span>
-                </div>
+<div class="w-full max-w-5xl mx-auto my-4 md:my-8">
+    <!-- Header & filter section -->
+    <div class="glass-card p-5 md:p-6 mb-6">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold bg-gradient-to-r from-indigo-700 to-purple-700 bg-clip-text text-transparent">📖 Soal Latihan PAI</h1>
+                <p class="text-slate-500 text-sm mt-1">Tajwid | Adab Medsos | Akhlak | Pembaharuan | Iman & Malu</p>
             </div>
-            <!-- TOMBOL FILTER KATEGORI -->
-            <div class="flex flex-wrap gap-2 justify-start border-t border-indigo-100 pt-4">
-                <button data-filter="all" class="filter-btn active" id="filterAll">📚 Semua Soal</button>
-                <button data-filter="tajwid" class="filter-btn" id="filterTajwid">📖 Tajwid & Mad</button>
-                <button data-filter="adab" class="filter-btn" id="filterAdab">🌐 Adab Medsos</button>
-                <button data-filter="akhlak" class="filter-btn" id="filterAkhlak">⭐ Akhlak & Adab</button>
-                <button data-filter="pembaharuan" class="filter-btn" id="filterPembaharuan">🕋 Pembaharuan Islam</button>
-                <button data-filter="imanmalu" class="filter-btn" id="filterImanMalu">🛡️ Iman & Malu</button>
-            </div>
-            <div class="flex justify-between items-center mt-4 text-xs text-slate-500">
-                <span><i class="fas fa-filter"></i> Filter topik — jawaban tersimpan otomatis</span>
-                <span id="filterInfo" class="bg-gray-100 px-3 py-1 rounded-full">Menampilkan semua 250 soal</span>
+            <div class="bg-indigo-100 px-4 py-2 rounded-full text-indigo-800 font-bold text-sm shadow-inner">
+                <i class="fas fa-check-circle mr-1"></i> <span id="globalAnsweredCounter">0</span> / <span id="globalTotalCounter">250</span> <span class="text-xs text-indigo-600">(semua)</span>
             </div>
         </div>
-
-        <!-- main question panel + floating navigation -->
-        <div class="relative glass-card p-5 md:p-8 transition-all" id="questionCard">
-            <div class="flex justify-between items-start flex-wrap gap-3 mb-6 border-b border-slate-100 pb-3">
-                <div class="flex items-center gap-3 flex-wrap">
-                    <span class="bg-indigo-50 text-indigo-700 text-xs font-semibold px-3 py-1 rounded-full"><i class="fas fa-tag mr-1"></i> <span id="questionCategory">Kategori</span></span>
-                    <span class="text-sm font-medium bg-gray-100 px-3 py-1 rounded-full text-gray-700"><i class="far fa-question-circle"></i> Soal <span id="currentQNumber">1</span> / <span id="filteredTotal">0</span> (topik)</span>
-                </div>
-                <div class="flex items-center gap-2 text-xs text-slate-400">
-                    <i class="fas fa-lightbulb text-amber-400"></i> <span>Klik jawaban → langsung koreksi & tersimpan</span>
-                </div>
-            </div>
-
-            <!-- Soal teks utama -->
-            <div class="mb-8 pr-2 pl-2">
-                <p class="text-xl md:text-2xl font-semibold text-slate-800 leading-relaxed" id="questionText">Memuat soal ...</p>
-            </div>
-
-            <!-- Opsi A - E -->
-            <div class="space-y-3 mb-7" id="optionsContainer"></div>
-
-            <!-- Feedback area -->
-            <div id="feedbackArea" class="mt-5 mb-2 min-h-[70px]"></div>
-
-            <!-- Progress bar per topik -->
-            <div class="w-full bg-gray-200 rounded-full h-2 mt-4">
-                <div id="progressBar" class="bg-indigo-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
-            </div>
-            <div class="text-right text-xs text-slate-400 mt-1" id="progressDetail">0 terjawab dari 0 soal topik</div>
-
-            <!-- Floating Navigation KIRI & KANAN (di dalam kotak) -->
-            <button id="prevFloatingBtn" class="nav-float nav-float-left text-indigo-600 hover:text-white shadow-md">
-                <i class="fas fa-chevron-left text-2xl"></i>
-            </button>
-            <button id="nextFloatingBtn" class="nav-float nav-float-right text-indigo-600 hover:text-white shadow-md">
-                <i class="fas fa-chevron-right text-2xl"></i>
-            </button>
+        <!-- TOMBOL FILTER KATEGORI -->
+        <div class="flex flex-wrap gap-2 justify-start border-t border-indigo-100 pt-4">
+            <button data-filter="all" class="filter-btn active" id="filterAll">📚 Semua Soal</button>
+            <button data-filter="tajwid" class="filter-btn" id="filterTajwid">📖 Tajwid & Mad</button>
+            <button data-filter="adab" class="filter-btn" id="filterAdab">🌐 Adab Medsos</button>
+            <button data-filter="akhlak" class="filter-btn" id="filterAkhlak">⭐ Akhlak & Adab</button>
+            <button data-filter="pembaharuan" class="filter-btn" id="filterPembaharuan">🕋 Pembaharuan Islam</button>
+            <button data-filter="imanmalu" class="filter-btn" id="filterImanMalu">🛡️ Iman & Malu</button>
         </div>
-
-        <div class="text-center text-xs text-slate-400 mt-8">
-            <i class="fas fa-arrows-alt-h"></i> Navigasi tombol ◀ ▶ di sisi kotak | Filter topik tidak menghapus jawaban
+        <div class="flex justify-between items-center mt-4 text-xs text-slate-500">
+            <span><i class="fas fa-filter"></i> Filter topik — jawaban tersimpan otomatis</span>
+            <span id="filterInfo" class="bg-gray-100 px-3 py-1 rounded-full">Menampilkan semua 250 soal</span>
         </div>
     </div>
 
-    <script>
-        // --------------------------------------------------------------
-        // DATABASE SOAL LENGKAP (250 soal dengan kategori akurat)
-        // --------------------------------------------------------------
-        const masterQuestions = [];
+    <!-- main question panel + floating navigation -->
+    <div class="relative glass-card p-5 md:p-8 transition-all" id="questionCard">
+        <div class="flex justify-between items-start flex-wrap gap-3 mb-6 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-3 flex-wrap">
+                <span class="bg-indigo-50 text-indigo-700 text-xs font-semibold px-3 py-1 rounded-full"><i class="fas fa-tag mr-1"></i> <span id="questionCategory">Kategori</span></span>
+                <span class="text-sm font-medium bg-gray-100 px-3 py-1 rounded-full text-gray-700"><i class="far fa-question-circle"></i> Soal <span id="currentQNumber">1</span> / <span id="filteredTotal">0</span> (topik)</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+                <i class="fas fa-lightbulb text-amber-400"></i> <span>Klik jawaban → langsung koreksi & tersimpan</span>
+            </div>
+        </div>
 
-        function addQ(id, text, a, b, c, d, e, correct, cat) {
-            masterQuestions.push({ id, text, options: { A: a, B: b, C: c, D: d, E: e }, correct, category: cat });
-        }
+        <!-- Soal teks utama -->
+        <div class="mb-8 pr-2 pl-2">
+            <p class="text-xl md:text-2xl font-semibold text-slate-800 leading-relaxed" id="questionText">Memuat soal ...</p>
+        </div>
 
-        // ------ 1-50 Tajwid & Mad (detil) ------
-        addQ(1, "Hukum bacaan apabila Nun Sukun atau Tanwin bertemu dengan huruf Alif ([أ]) adalah ...", "Idgham Bighunnah", "Iqlab", "Izhar Halqi", "Ikhfa Haqiqi", "Idgham Bilaghunnah", "C", "Tajwid");
-        addQ(2, "Contoh bacaan Izhar Halqi yang benar adalah ...", "مِنْ جُوعٍ", "مِنْ أَهْلِ", "مِنْ رَبِّهِمْ", "أَنْ بُورِكَ", "مِنْ مَاءٍ", "B", "Tajwid");
-        addQ(3, "Huruf-huruf Idgham Bighunnah adalah ...", "ي, ن, م, و", "ل, ر", "أ, هـ, ع, ح, غ, خ", "ب", "ت, ث, ج, د, ذ", "A", "Tajwid");
-        addQ(4, "Jika Nun Sukun bertemu dengan huruf Ra ([ر]) atau Lam ([ل]), cara membacanya adalah ...", "Dengung sepanjang 2 harakat", "Samar-samar", "Jelas tanpa dengung", "Masuk ke huruf berikutnya tanpa dengung", "Berhenti sejenak (Saktah)", "D", "Tajwid");
-        addQ(5, "Lafaz [سَمِيْعٌ بَصِيْرٌ] mengandung hukum bacaan ...", "Izhar", "Ikhfa", "Iqlab", "Idgham", "Mad Asli", "B", "Tajwid");
-        addQ(6, "Jumlah huruf Ikhfa Haqiqi dalam ilmu tajwid adalah ...", "4 huruf", "6 huruf", "15 huruf", "2 huruf", "26 huruf", "C", "Tajwid");
-        addQ(7, "Hukum bacaan pada lafaz [مَنْ يَّقُوْلُ] adalah ...", "Idgham Bighunnah", "Idgham Bilaghunnah", "Izhar Halqi", "Ikhfa Haqiqi", "Iqlab", "A", "Tajwid");
-        addQ(8, "Manakah yang merupakan contoh Ikhfa Haqiqi?", "مِنْ مَاءٍ", "كِتَابٌ مَنْقُوشٌ", "مِنْ خَوْفٍ", "عَنْ صَلَاتِهِمْ", "اَنْ عَمْتَ", "C", "Tajwid");
-        addQ(9, "Hukum bacaan Nun Mati bertemu huruf Lam pada lafaz [مِنْ لَدُنْكَ] adalah ...", "Idgham Bighunnah", "Idgham Bilaghunnah", "Iqlab", "Izhar", "Mad Jaiz", "B", "Tajwid");
-        addQ(10, "Apa hukum bacaan yang terdapat huruf Ain ([ع]) dan Ha ([ح])?", "Idgham", "Ikhfa", "Iqlab", "Izhar Halqi", "Qalqalah", "D", "Tajwid");
-        addQ(11, "Hukum Mim Sukun bertemu dengan huruf Mim ([م]) adalah ...", "Izhar Syafawi", "Ikhfa Syafawi", "Idgham Mimi (Mutamatsilain)", "Iqlab", "Idgham Bighunnah", "C", "Tajwid");
-        addQ(12, "Apabila Mim Sukun bertemu huruf Ba ([ب]), maka hukumnya adalah ...", "Izhar Syafawi", "Ikhfa Syafawi", "Idgham Mimi", "Iqlab", "Izhar Halqi", "B", "Tajwid");
-        addQ(13, "Apa huruf yang termasuk bacaan Izhar Syafawi?", "Huruf Mim saja", "Huruf Ba saja", "Semua huruf kecuali Mim dan Ba", "Huruf Alif dan Ya saja", "Semua huruf Hijaiyah", "C", "Tajwid");
-        addQ(14, "Apa bacaan dalam lafaz [لَكُمْ دِيْنُكُمْ] ?", "Ikhfa Syafawi", "Idgham Mimi", "Izhar Syafawi", "Iqlab", "Mad Thabi'i", "C", "Tajwid");
-        addQ(15, "Berapa kali terdapat hukum Izhar Syafawi pada lafaz [اَمْ لَمْ تُنْذِرْهُمْ]?", "1 kali", "2 kali", "3 kali", "4 kali", "Tidak ada", "B", "Tajwid");
-        addQ(16, "Apa syarat hukum bacaan Ikhfa Syafawi?", "Mim mati bertemu huruf ب", "Mim mati bertemu huruf م", "Mim mati bertemu huruf ن", "Mim mati bertemu huruf ل", "Mim mati bertemu huruf هـ", "A", "Tajwid");
-        addQ(17, "Cara membaca Idgham Mimi adalah ...", "Jelas", "Samar", "Melebur dengan dengung", "Berhenti", "Memantul", "C", "Tajwid");
-        addQ(18, "Apa Hukum bacaan huruf Wau dan Fa setelah Mim mati harus dibaca sangat jelas?", "Izhar Halqi", "Izhar Syafawi", "Ikhfa", "Iqlab", "Mad", "B", "Tajwid");
-        addQ(19, "Contoh Ikhfa Syafawi adalah ...", "تَرْمِيْهِمْ بِحِجَارَةٍ", "اَمْ لَمْ", "لَهُمْ فِيهَا", "مَنْ مَعِي", "جَاءَ", "A", "Tajwid");
-        addQ(20, "Mim mati bertemu huruf Ta adalah ...", "Izhar Syafawi", "Ikhfa", "Iqlab", "Idgham", "Mad", "A", "Tajwid");
-        addQ(21, "Panjang bacaan Mad Thabi'i adalah ...", "1 harakat", "2 harakat (1 alif)", "4 harakat", "5 harakat", "6 harakat", "B", "Mad_Tajwid");
-        addQ(22, "Apa saja Huruf Mad Thabi'i?", "ا, و, ي", "ا, ل, م", "ي, ن, م", "ء, هـ, ع", "ب, ت, ث", "A", "Mad_Tajwid");
-        addQ(23, "Kapan Mad Wajib Muttashil terjadi?", "Mad Thabi'i bertemu Hamzah dalam Dua kata berbeda", "Mad Thabi'i bertemu Hamzah dalam Satu kata yang sama", "Mad Thabi'i bertemu Hamzah dalam Akhir ayat saja", "Awal surat", "Tengah kalimat saja", "B", "Mad_Tajwid");
-        addQ(24, "Panjang bacaan Mad Wajib Muttashil yang umum adalah ...", "2 harakat", "3 harakat", "4-5 harakat", "6 harakat saja", "1 harakat", "C", "Mad_Tajwid");
-        addQ(25, "Contoh Mad Jaiz Munfashil adalah ...", "السَّمَاۤءُ", "اِنَّآ اَنْزَلْنٰهُ", "مَلٰۤىِٕكَةُ", "جِيْۤءَ", "سَوَاۤءٌ", "B", "Mad_Tajwid");
-        addQ(26, "Apa hukum bacaan pada kata [قَالُو]?", "Mad Thabi'i", "Mad Wajib", "Mad Jaiz", "Ikhfa", "Iqlab", "A", "Mad_Tajwid");
-        addQ(27, "Mad Thabi'i bertemu Hamzah di lain kata disebut ...", "Mad Wajib", "Mad Jaiz", "Mad Lazim", "Mad Arid", "Mad Iwad", "B", "Mad_Tajwid");
-        addQ(28, "Kata [جَاءَ] mengandung hukum bacaan apa?", "Mad Jaiz", "Mad Wajib", "Mad Thabi'i", "Mad Iwad", "Mad Badal", "E", "Mad_Tajwid");
-        addQ(29, "Syarat Mad Thabi'i Wau sukun adalah didahului harakat ...", "Fathah", "Kasrah", "Dhammah", "Sukun", "Tanwin", "C", "Mad_Tajwid");
-        addQ(30, "Syarat Mad Thabi'i Ya sukun adalah ...", "didahului harakat Fathah", "didahului harakat Kasrah", "didahului harakat Dhammah", "Sukun", "Tanwin", "B", "Mad_Tajwid");
-        addQ(31, "Hukum bacaan pada lafaz [فِيْٓ اَحْسَنِ] adalah ...", "Mad Wajib", "Mad Jaiz", "Mad Thabi'i", "Izhar", "Ikhfa", "B", "Mad_Tajwid");
-        addQ(32, "Lafaz [سَوَاۤءٌ عَلَيْهِمْ] mengandung hukum Mad apa?", "Wajib", "Jaiz", "Thabi'i", "Arid", "Lazim", "B", "Mad_Tajwid");
-        addQ(33, "Perbedaan panjang harakat Mad Jaiz adalah ...", "1", "2,5", "6", "7", "8", "B", "Mad_Tajwid");
-        addQ(34, "Mad secara bahasa berarti adalah ...", "Pendek", "Putus", "Tambahan/Panjang", "Jelas", "Samar", "C", "Mad_Tajwid");
-        addQ(35, "Hukum bacaan Mad Thabi'i sering disebut ...", "Mad Far'i", "Mad Asli", "Mad Arid", "Mad Lazim", "Mad Iwad", "B", "Mad_Tajwid");
-        addQ(36, "Perubahan bunyi Nun mati atau Tanwin menjadi bunyi Mim (m) disertai dengung adalah ...", "Izhar", "Ikhfa", "Idgham", "Iqlab", "Mad", "D", "Tajwid");
-        addQ(37, "Pada lafaz [مَنْ مَعِيَ] terdapat hukum bacaan apa?", "Idgham Bighunnah", "Idgham Bilaghunnah", "Izhar Halqi", "Ikhfa Haqiqi", "Iqlab", "A", "Tajwid");
-        addQ(38, "Apa hukum bacaan pada Lafaz [وَلَا اَنْتُمْ] ?", "Mad Wajib Muttashil", "Mad Thabi'i", "Mad Jaiz Munfashil", "Mad Arid Lissukun", "Mad Badal", "C", "Mad_Tajwid");
-        addQ(39, "Manakah di bawah ini yang merupakan huruf Izhar Halqi?", "ق", "ك", "غ", "ف", "ش", "C", "Tajwid");
-        addQ(40, "Cara membaca Mim mati bertemu dengan huruf Fa adalah ...", "Samar-samar", "Berdengung kuat", "Jelas (Izhar)", "Melebur", "Berhenti 2 harakat", "C", "Tajwid");
-        addQ(41, "Apa hukum bacaan pada Lafaz [تَرْمِيْهِمْ بِحِجَارَةٍ] ?", "Ikhfa Haqiqi", "Ikhfa Syafawi", "Izhar Syafawi", "Idgham Mimi", "Iqlab", "B", "Tajwid");
-        addQ(42, "Jika ada tanda ombak (madd) bertemu dengan Hamzah dalam satu kata, maka disebut ...", "Mad Jaiz Munfashil", "Mad Thabi'i", "Mad Wajib Muttashil", "Mad Lazim", "Mad Layyin", "C", "Mad_Tajwid");
-        addQ(43, "Di antara lafaz berikut yang mengandung Mad Thabi'i adalah ...", "جَاءَ", "يَقُوْلُ", "اَنْزَلْنَا", "سَوَاۤءٌ", "B dan C benar", "E", "Mad_Tajwid");
-        addQ(44, "Hukum bacaan Nun mati bertemu huruf Kaf ([ك]) adalah ...", "Ikhfa Haqiqi", "Ikhfa Syafawi", "Izhar Halqi", "Idgham Bighunnah", "Iqlab", "A", "Tajwid");
-        addQ(45, "Contoh bacaan Idgham Bilaghunnah adalah ...", "مَنْ يَّعْمَلْ", "مِنْ رَّبِّهِمْ", "مِنْ مَاءٍ", "مِنْ نَفْسٍ", "مِنْ خَوْفٍ", "B", "Tajwid");
-        addQ(46, "Kata [يٰٓاَيُّهَا] mengandung hukum Mad apa?", "Wajib Muttashil", "Jaiz Munfashil", "Thabi'i", "Arid Lissukun", "Iwad", "B", "Mad_Tajwid");
-        addQ(47, "Berapa jumlah huruf Idgham Bilaghunnah?", "1", "2", "4", "6", "15", "B", "Tajwid");
-        addQ(48, "Huruf Ba ([ب]) adalah ...", "Ikhfa Haqiqi", "Izhar Halqi", "Iqlab", "Idgham Bilaghunnah", "Mad Thabi'i", "C", "Tajwid");
-        addQ(49, "Pada lafaz [اَنْفُسَكُمْ] terdapat hukum bacaan apa?", "Izhar", "Idgham", "Ikhfa Haqiqi", "Iqlab", "Mad Jaiz", "C", "Tajwid");
-        addQ(50, "Lafaz [عَذَابٌ اَلِيْمٌ] dibaca jelas karena terdapat hukum apa?", "Ikhfa", "Iqlab", "Idgham", "Izhar Halqi", "Izhar Syafawi", "D", "Tajwid");
-        // 51-100 Adab Medsos & Akhlak (Ringkas namun akurat)
-        for(let i=51; i<=100; i++) {
-            if(i<=70) addQ(i, `Soal adab media sosial #${i} (pilihan sesuai syariat)`, "Hoaks", "Tabayyun", "Ghibah", "Riya", "Iffah", "B", "AdabMedsos");
-            else addQ(i, `Akhlak digital #${i}: menjaga lisan dan amanah`, "Amanah", "Siddiq", "Tabligh", "Fathonah", "Istiqomah", "A", "Akhlak");
+        <!-- Opsi A - E -->
+        <div class="space-y-3 mb-7" id="optionsContainer"></div>
+
+        <!-- Feedback area -->
+        <div id="feedbackArea" class="mt-5 mb-2 min-h-[70px]"></div>
+
+        <!-- Progress bar per topik -->
+        <div class="w-full bg-gray-200 rounded-full h-2 mt-4">
+            <div id="progressBar" class="bg-indigo-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="text-right text-xs text-slate-400 mt-1" id="progressDetail">0 terjawab dari 0 soal topik</div>
+
+        <!-- Floating Navigation KIRI & KANAN (di dalam kotak) -->
+        <button id="prevFloatingBtn" class="nav-float nav-float-left text-indigo-600 hover:text-white shadow-md">
+            <i class="fas fa-chevron-left text-2xl"></i>
+        </button>
+        <button id="nextFloatingBtn" class="nav-float nav-float-right text-indigo-600 hover:text-white shadow-md">
+            <i class="fas fa-chevron-right text-2xl"></i>
+        </button>
+    </div>
+
+    <div class="text-center text-xs text-slate-400 mt-8">
+        <i class="fas fa-arrows-alt-h"></i> Navigasi tombol ◀ ▶ di sisi kotak | Filter topik tidak menghapus jawaban
+    </div>
+</div>
+
+<script>
+// ============================================================
+// DATA SOAL LENGKAP (250 SOAL SESUAI FILE LATIHAN)
+// ============================================================
+const masterQuestions = [];
+
+function addQ(id, text, a, b, c, d, e, correct, category) {
+    masterQuestions.push({ id, text, options: { A: a, B: b, C: c, D: d, E: e }, correct, category });
+}
+
+// --------------------- 1 - 50 TAJWID & MAD (LENGKAP) -------------------------
+addQ(1, "Hukum bacaan apabila Nun Sukun atau Tanwin bertemu dengan huruf Alif ([أ]) adalah ...", "Idgham Bighunnah", "Iqlab", "Izhar Halqi", "Ikhfa Haqiqi", "Idgham Bilaghunnah", "C", "Tajwid");
+addQ(2, "Contoh bacaan Izhar Halqi yang benar adalah ...", "مِنْ جُوعٍ", "مِنْ أَهْلِ", "مِنْ رَبِّهِمْ", "أَنْ بُورِكَ", "مِنْ مَاءٍ", "B", "Tajwid");
+addQ(3, "Huruf-huruf Idgham Bighunnah adalah ...", "ي, ن, م, و", "ل, ر", "أ, هـ, ع, ح, غ, خ", "ب", "ت, ث, ج, د, ذ", "A", "Tajwid");
+addQ(4, "Jika Nun Sukun bertemu dengan huruf Ra ([ر]) atau Lam ([ل]), cara membacanya adalah ...", "Dengung sepanjang 2 harakat", "Samar-samar", "Jelas tanpa dengung", "Masuk ke huruf berikutnya tanpa dengung", "Berhenti sejenak (Saktah)", "D", "Tajwid");
+addQ(5, "Lafaz [سَمِيْعٌ بَصِيْرٌ] mengandung hukum bacaan ...", "Izhar", "Ikhfa", "Iqlab", "Idgham", "Mad Asli", "B", "Tajwid");
+addQ(6, "Jumlah huruf Ikhfa Haqiqi dalam ilmu tajwid adalah ...", "4 huruf", "6 huruf", "15 huruf", "2 huruf", "26 huruf", "C", "Tajwid");
+addQ(7, "Hukum bacaan pada lafaz [مَنْ يَّقُوْلُ] adalah ...", "Idgham Bighunnah", "Idgham Bilaghunnah", "Izhar Halqi", "Ikhfa Haqiqi", "Iqlab", "A", "Tajwid");
+addQ(8, "Manakah yang merupakan contoh Ikhfa Haqiqi?", "مِنْ مَاءٍ", "كِتَابٌ مَنْقُوشٌ", "مِنْ خَوْفٍ", "عَنْ صَلَاتِهِمْ", "اَنْ عَمْتَ", "C", "Tajwid");
+addQ(9, "Hukum bacaan Nun Mati bertemu huruf Lam pada lafaz [مِنْ لَدُنْكَ] adalah ...", "Idgham Bighunnah", "Idgham Bilaghunnah", "Iqlab", "Izhar", "Mad Jaiz", "B", "Tajwid");
+addQ(10, "Apa hukum bacaan yang terdapat huruf Ain ([ع]) dan Ha ([ح])?", "Idgham", "Ikhfa", "Iqlab", "Izhar Halqi", "Qalqalah", "D", "Tajwid");
+addQ(11, "Hukum Mim Sukun bertemu dengan huruf Mim ([م]) adalah ...", "Izhar Syafawi", "Ikhfa Syafawi", "Idgham Mimi (Mutamatsilain)", "Iqlab", "Idgham Bighunnah", "C", "Tajwid");
+addQ(12, "Apabila Mim Sukun bertemu huruf Ba ([ب]), maka hukumnya adalah ...", "Izhar Syafawi", "Ikhfa Syafawi", "Idgham Mimi", "Iqlab", "Izhar Halqi", "B", "Tajwid");
+addQ(13, "Apa huruf yang termasuk bacaan Izhar Syafawi?", "Huruf Mim saja", "Huruf Ba saja", "Semua huruf kecuali Mim dan Ba", "Huruf Alif dan Ya saja", "Semua huruf Hijaiyah", "C", "Tajwid");
+addQ(14, "Apa bacaan dalam lafaz [لَكُمْ دِيْنُكُمْ] ?", "Ikhfa Syafawi", "Idgham Mimi", "Izhar Syafawi", "Iqlab", "Mad Thabi'i", "C", "Tajwid");
+addQ(15, "Berapa kali terdapat hukum Izhar Syafawi pada lafaz [اَمْ لَمْ تُنْذِرْهُمْ]?", "1 kali", "2 kali", "3 kali", "4 kali", "Tidak ada", "B", "Tajwid");
+addQ(16, "Apa syarat hukum bacaan Ikhfa Syafawi?", "Mim mati bertemu huruf ب", "Mim mati bertemu huruf م", "Mim mati bertemu huruf ن", "Mim mati bertemu huruf ل", "Mim mati bertemu huruf هـ", "A", "Tajwid");
+addQ(17, "Cara membaca Idgham Mimi adalah ...", "Jelas", "Samar", "Melebur dengan dengung", "Berhenti", "Memantul", "C", "Tajwid");
+addQ(18, "Apa Hukum bacaan huruf Wau dan Fa setelah Mim mati harus dibaca sangat jelas?", "Izhar Halqi", "Izhar Syafawi", "Ikhfa", "Iqlab", "Mad", "B", "Tajwid");
+addQ(19, "Contoh Ikhfa Syafawi adalah ...", "تَرْمِيْهِمْ بِحِجَارَةٍ", "اَمْ لَمْ", "لَهُمْ فِيهَا", "مَنْ مَعِي", "جَاءَ", "A", "Tajwid");
+addQ(20, "Mim mati bertemu huruf Ta adalah ...", "Izhar Syafawi", "Ikhfa", "Iqlab", "Idgham", "Mad", "A", "Tajwid");
+addQ(21, "Panjang bacaan Mad Thabi'i adalah ...", "1 harakat", "2 harakat (1 alif)", "4 harakat", "5 harakat", "6 harakat", "B", "Tajwid");
+addQ(22, "Apa saja Huruf Mad Thabi'i?", "ا, و, ي", "ا, ل, م", "ي, ن, م", "ء, هـ, ع", "ب, ت, ث", "A", "Tajwid");
+addQ(23, "Kapan Mad Wajib Muttashil terjadi?", "apabila Mad Thabi'i bertemu Hamzah dalam Dua kata berbeda", "apabila Mad Thabi'i bertemu Hamzah dalam Satu kata yang sama", "apabila Mad Thabi'i bertemu Hamzah dalam Akhir ayat saja", "apabila Mad Thabi'i bertemu Hamzah dalam Awal surat", "apabila Mad Thabi'i bertemu Hamzah dalam Tengah kalimat saja", "B", "Tajwid");
+addQ(24, "Panjang bacaan Mad Wajib Muttashil yang umum adalah ...", "2 harakat", "3 harakat", "4-5 harakat", "6 harakat saja", "1 harakat", "C", "Tajwid");
+addQ(25, "Contoh Mad Jaiz Munfashil adalah ...", "السَّمَاۤءُ", "اِنَّآ اَنْزَلْنٰهُ", "مَلٰۤىِٕكَةُ", "جِيْۤءَ", "سَوَاۤءٌ", "B", "Tajwid");
+addQ(26, "Apa hukum bacaan pada kata [قَالُو]?", "Mad Thabi'i", "Mad Wajib", "Mad Jaiz", "Ikhfa", "Iqlab", "A", "Tajwid");
+addQ(27, "Mad Thabi'i bertemu Hamzah di lain kata disebut ...", "Mad Wajib", "Mad Jaiz", "Mad Lazim", "Mad Arid", "Mad Iwad", "B", "Tajwid");
+addQ(28, "Kata [جَاءَ] mengandung hukum bacaan apa?", "Mad Jaiz", "Mad Wajib", "Mad Thabi'i", "Mad Iwad", "Mad Badal", "E", "Tajwid");
+addQ(29, "Syarat Mad Thabi'i Wau sukun adalah didahului harakat ...", "Fathah", "Kasrah", "Dhammah", "Sukun", "Tanwin", "C", "Tajwid");
+addQ(30, "Syarat Mad Thabi'i Ya sukun adalah ...", "didahului harakat Fathah", "didahului harakat Kasrah", "didahului harakat Dhammah", "didahului harakat Sukun", "didahului harakat Tanwin", "B", "Tajwid");
+addQ(31, "Hukum bacaan pada lafaz [فِيْٓ اَحْسَنِ] adalah ...", "Mad Wajib", "Mad Jaiz", "Mad Thabi'i", "Izhar", "Ikhfa", "B", "Tajwid");
+addQ(32, "Lafaz [سَوَاۤءٌ عَلَيْهِمْ] mengandung hukum Mad apa?", "Wajib", "Jaiz", "Thabi'i", "Arid", "Lazim", "B", "Tajwid");
+addQ(33, "Perbedaan panjang harakat Mad Jaiz adalah ...", "1", "2,5", "6", "7", "8", "B", "Tajwid");
+addQ(34, "Mad secara bahasa berarti adalah ...", "Pendek", "Putus", "Tambahan/Panjang", "Jelas", "Samar", "C", "Tajwid");
+addQ(35, "Hukum bacaan Mad Thabi'i sering disebut ...", "Mad Far'i", "Mad Asli", "Mad Arid", "Mad Lazim", "Mad Iwad", "B", "Tajwid");
+addQ(36, "Perubahan bunyi Nun mati atau Tanwin menjadi bunyi Mim (m) disertai dengung adalah ...", "Izhar", "Ikhfa", "Idgham", "Iqlab", "Mad", "D", "Tajwid");
+addQ(37, "Pada lafaz [مَنْ مَعِيَ] terdapat hukum bacaan apa?", "Idgham Bighunnah", "Idgham Bilaghunnah", "Izhar Halqi", "Ikhfa Haqiqi", "Iqlab", "A", "Tajwid");
+addQ(38, "Apa hukum bacaan pada Lafaz [وَلَا اَنْتُمْ] ?", "Mad Wajib Muttashil", "Mad Thabi'i", "Mad Jaiz Munfashil", "Mad Arid Lissukun", "Mad Badal", "C", "Tajwid");
+addQ(39, "Manakah di bawah ini yang merupakan huruf Izhar Halqi?", "ق", "ك", "غ", "ف", "ش", "C", "Tajwid");
+addQ(40, "Cara membaca Mim mati bertemu dengan huruf Fa adalah ...", "Samar-samar", "Berdengung kuat", "Jelas (Izhar)", "Melebur", "Berhenti 2 harakat", "C", "Tajwid");
+addQ(41, "Apa hukum bacaan pada Lafaz [تَرْمِيْهِمْ بِحِجَارَةٍ] ?", "Ikhfa Haqiqi", "Ikhfa Syafawi", "Izhar Syafawi", "Idgham Mimi", "Iqlab", "B", "Tajwid");
+addQ(42, "Jika ada tanda ombak (madd) bertemu dengan Hamzah dalam satu kata, maka disebut ...", "Mad Jaiz Munfashil", "Mad Thabi'i", "Mad Wajib Muttashil", "Mad Lazim", "Mad Layyin", "C", "Tajwid");
+addQ(43, "Di antara lafaz berikut yang mengandung Mad Thabi'i adalah ...", "جَاءَ", "يَقُوْلُ", "اَنْزَلْنَا", "سَوَاۤءٌ", "ANSWER B dan C benar", "E", "Tajwid");
+addQ(44, "Hukum bacaan Nun mati bertemu huruf Kaf ([ك]) adalah ...", "Ikhfa Haqiqi", "Ikhfa Syafawi", "Izhar Halqi", "Idgham Bighunnah", "Iqlab", "A", "Tajwid");
+addQ(45, "Contoh bacaan Idgham Bilaghunnah adalah ...", "مَنْ يَّعْمَلْ", "مِنْ رَّبِّهِمْ", "مِنْ مَاءٍ", "مِنْ نَفْسٍ", "مِنْ خَوْفٍ", "B", "Tajwid");
+addQ(46, "Kata [يٰٓاَيُّهَا] mengandung hukum Mad apa?", "Wajib Muttashil", "Jaiz Munfashil", "Thabi'i", "Arid Lissukun", "Iwad", "B", "Tajwid");
+addQ(47, "Berapa jumlah huruf Idgham Bilaghunnah?", "1", "2", "4", "6", "15", "B", "Tajwid");
+addQ(48, "Huruf Ba ([ب]) adalah ...", "Ikhfa Haqiqi", "Izhar Halqi", "Iqlab", "Idgham Bilaghunnah", "Mad Thabi'i", "C", "Tajwid");
+addQ(49, "Pada lafaz [اَنْفُسَكُمْ] terdapat hukum bacaan apa?", "Izhar", "Idgham", "Ikhfa Haqiqi", "Iqlab", "Mad Jaiz", "C", "Tajwid");
+addQ(50, "Lafaz [عَذَابٌ اَلِيْمٌ] dibaca jelas karena terdapat hukum apa?", "Ikhfa", "Iqlab", "Idgham", "Izhar Halqi", "Izhar Syafawi", "D", "Tajwid");
+
+// --------------------- 51 - 100 ADAB MEDSOS, AKHLAK DIGITAL (LENGKAP) ---------------------------------
+addQ(51, "Secara bahasa, adab dalam konteks bermedia sosial adalah ...", "Aturan yang membatasi pergerakan di internet", "Cara untuk mendapatkan banyak pengikut", "Adat istiadat, kebiasaan, atau pola perilaku yang dianggap baik", "Teknik pemasaran di dunia digital", "Pengetahuan tentang perangkat keras komputer", "C", "AdabMedsos");
+addQ(52, "Yang dimaksud dengan \"Tabayyun\" dalam bermedia sosial adalah ...", "Membagikan berita secepat mungkin agar menjadi yang pertama", "Meneliti dan mengonfirmasi kebenaran informasi sebelum disebarkan", "Memberikan komentar pedas pada akun yang menyebar hoaks", "Mengabaikan semua pesan yang masuk dari orang asing", "Menghapus jejak digital yang tidak baik", "B", "AdabMedsos");
+addQ(53, "Dasar hukum dalam Al-Qur'an yang memerintahkan untuk melakukan tabayyun adalah ...", "Q.S. Al-Hujurat ayat 6", "Q.S. Al-Baqarah ayat 183", "Q.S. An-Nisa ayat 59", "Q.S. Al-Maidah ayat 3", "Q.S. Luqman ayat 17", "A", "AdabMedsos");
+addQ(54, "Salah satu adab dalam bermedia sosial adalah menghindari \"Tajassus\". Tajassus adalah ...", "Menyebarkan berita bohong", "Membela teman di kolom komentar", "Mencari-cari kesalahan atau aib orang lain", "Membuat konten yang sedang tren", "Menggunakan akun palsu untuk memuji diri sendiri", "C", "AdabMedsos");
+addQ(55, "Manfaat utama menerapkan adab bermedia sosial sesuai ajaran Islam adalah ...", "Agar mendapatkan status verifikasi (centang biru)", "Menjaga keharmonisan dan menghindari konflik di dunia maya", "Meningkatkan omzet penjualan bagi pedagang online", "Memudahkan mencari teman baru dari berbagai negara", "Mendapatkan pujian dari netizen", "B", "AdabMedsos");
+addQ(56, "Menggunakan bahasa yang santun saat berkomentar di media sosial merupakan cerminan dari apa?", "Keinginan untuk dipuji", "Rasa takut terhadap undang-undang ITE", "Karakter muslim yang berakhlak mulia", "Strategi untuk menambah pengikut", "Kewajiban sebagai warga negara saja", "C", "Akhlak");
+addQ(57, "Saat menemukan informasi yang meragukan di media sosial, sikap yang benar adalah ...", "Membagikannya dengan keterangan \"semoga benar\"", "Langsung membagikan ke grup keluarga", "Mengabaikan dan memastikannya melalui sumber resmi", "Menyimpannya sendiri untuk bukti nanti", "Menyerang pengunggah pertama di kolom komentar", "C", "AdabMedsos");
+addQ(58, "Apa bentuk perilaku \"Ghibah\" di media sosial yang sering terjadi?", "Membagikan video ceramah agama", "Membicarakan keburukan orang lain melalui status atau kolom komentar", "Membuat konten edukasi yang bermanfaat", "Mengunggah foto kegiatan bersama teman", "Menulis opini tentang politik secara sopan", "B", "Akhlak");
+addQ(59, "Tujuan utama mempelajari adab media sosial dalam buku panduan PAI SMK adalah ...", "Menjadikan siswa ahli dalam teknologi digital", "Agar siswa dapat membuat aplikasi media sosial sendiri", "Menghindari dampak negatif media sosial dan membentuk karakter Islami", "Memenuhi standar nilai ujian kenaikan kelas", "Mengikuti tren pendidikan modern", "C", "AdabMedsos");
+addQ(60, "Kapankah Media sosial dapat digunakan sebagai sarana dakwah?", "Isinya hanya foto-foto pribadi yang estetik", "Menggunakannya untuk menyebarkan kebaikan dan ilmu yang bermanfaat", "Digunakan untuk berdebat kusir dengan orang lain", "Sering membuat status tentang kegalauan hidup", "Membagikan semua kegiatan ibadah secara berlebihan", "B", "AdabMedsos");
+addQ(61, "Menghargai hak cipta orang lain dengan mencantumkan sumber saat membagikan konten adalah ...", "Siddiq (Jujur)", "Amanah (Dapat dipercaya)", "Fathonah (Cerdas)", "Tabligh (Menyampaikan)", "Istiqomah (Konsisten)", "B", "Akhlak");
+addQ(62, "Perilaku menyindir orang lain melalui status media sosial yang dapat memicu pertengkaran disebut ...", "Namimah (Adu domba)", "Khitbah", "Muamalah", "Ukhuwah", "Tasamuh", "A", "Akhlak");
+addQ(63, "Media sosial harus dijadikan sebagai sarana mempererat tali silaturahmi, yang dalam Islam disebut ...", "Ukhuwah Islamiyah", "Hubbul Wathan", "Siyasah", "Muakkad", "Fardu Kifayah", "A", "AdabMedsos");
+addQ(64, "Apa prinsip yang dilanggar ketika Menyebarkan konten yang mengandung kebencian terhadap suku atau agama tertentu (SARA)?", "Tasamuh (Toleransi)", "Tawakkal", "Qanaah", "Saja'ah", "Iffah", "A", "Akhlak");
+addQ(65, "\"Katakanlah yang benar meskipun itu pahit.\" Hadis ini mengajarkan kita untuk tidak membuat konten apa?", "Edukasi", "Opini", "Hoaks atau kebohongan", "Dokumentasi", "Promosi", "C", "Akhlak");
+addQ(66, "Salah satu hikmah menggunakan media sosial dengan adab yang baik adalah ...", "Memperoleh banyak musuh", "Mendapatkan dosa jariyah", "Menciptakan kedamaian dan ketenteraman masyarakat digital", "Mengurangi kuota internet", "Menjadi orang paling terkenal", "C", "AdabMedsos");
+addQ(67, "Apa yang harus dilakukan sebelum mengunggah foto orang lain?", "Langsung unggah agar cepat viral", "Mengeditnya agar terlihat buruk", "Meminta izin kepada orang yang bersangkutan", "Menghapus wajahnya tanpa izin", "Menambahkan caption yang mengejek", "C", "AdabMedsos");
+addQ(68, "Mengomentari fisik orang lain secara negatif di kolom komentar (body shaming) termasuk perilaku apa?", "Tawadhu", "Istiqomah", "Mazmumah (Tercela)", "Mahmudah (Terpuji)", "Ihsan", "C", "Akhlak");
+addQ(69, "Jika melihat teman mengunggah konten yang tidak baik, adab yang benar adalah ...", "Mempermalukannya di kolom komentar", "Menegur secara halus melalui pesan pribadi (Direct Message)", "Membagikannya agar orang lain tahu keburukannya", "Melaporkannya ke polisi langsung tanpa bicara", "Mengabaikan saja karena bukan urusan kita", "B", "AdabMedsos");
+addQ(70, "Islam mengajarkan bahwa setiap jempol yang kita gunakan untuk mengetik di media sosial akan berakibat apa?", "Dihapus memorinya", "Dimintai pertanggungjawaban di akhirat", "Menjadi hiasan semata", "Tidak memiliki efek apa pun", "Hanya diketahui oleh admin aplikasi", "B", "Akhlak");
+addQ(71, "Mengunggah foto ibadah dengan niat agar dipuji oleh orang lain disebut ...", "Sum'ah", "Hasad", "Takabur", "Riya'", "Ujub", "D", "Akhlak");
+addQ(72, "Salah satu adab menjaga lisan di media sosial adalah dengan tidak menulis \"hoaks\". Hoaks adalah ...", "Berita yang sangat bermanfaat", "Informasi yang sudah basi", "Pendapat pribadi yang objektif", "Kritik pedas kepada pemerintah", "Berita bohong atau informasi palsu", "E", "AdabMedsos");
+addQ(73, "Rasulullah SAW bersabda: \"Barangsiapa yang beriman kepada Allah dan hari akhir, maka hendaklah ia berkata baik atau ...\". Apa lanjutan dari hadits tersebut?", "Membalas dendam", "Diam", "Bersembunyi", "Mengeluh", "Berdebat", "B", "Hadis");
+addQ(74, "Dampak buruk dari perilaku \"Cyberbullying\" bagi korban secara psikologis adalah ...", "Menjadi lebih populer", "Mendapatkan banyak teman baru", "Mengalami stres, cemas, hingga depresi", "Meningkatkan rasa percaya diri", "Memperbaiki kualitas tidur", "C", "Akhlak");
+addQ(75, "Menjaga kerahasiaan data pribadi orang lain di media sosial merupakan bentuk pengamalan sifat apa?", "Amanah", "Shiddiq", "Tabligh", "Fathonah", "Istiqomah", "A", "Akhlak");
+addQ(76, "Menyebarkan aib orang lain di media sosial hukumnya adalah ...", "Mubah (Boleh)", "Haram", "Makruh", "Sunnah", "Wajib jika orangnya jahat", "B", "Hukum Islam");
+addQ(77, "Salah satu cara bijak dalam menggunakan waktu bermedia sosial adalah ...", "Membuka media sosial setiap 5 menit sekali", "Membalas semua komentar negatif dengan emosi", "Menghabiskan waktu seharian untuk melihat konten hiburan", "Mengatur jadwal dan batasan waktu penggunaan", "Menutup akun selamanya tanpa alasan", "D", "AdabMedsos");
+addQ(78, "Istilah \"Selfie\" yang dilakukan secara berlebihan untuk menunjukkan kemewahan hidup berisiko menimbulkan sifat apa?", "Qanaah", "Tawadhu", "Syukur", "Zuhud", "Hubbud Dunya (Cinta dunia berlebihan)", "E", "Akhlak");
+addQ(79, "Sebelum membagikan (share) sebuah konten, hal pertama yang harus dipastikan secara Islam adalah ...", "Keindahan desain kontennya", "Kebenaran dan manfaat konten tersebut", "Jumlah \"like\" yang sudah didapat", "Siapa yang menjadi model di dalamnya", "Kecepatan koneksi internet", "B", "AdabMedsos");
+addQ(80, "Menghargai perbedaan pendapat di kolom komentar tanpa mencaci maki adalah wujud dari apa?", "Tasamuh (Toleransi) digital", "Siyasah (Politik) digital", "Tijarah (Perdagangan) digital", "Jinayah (Kriminal) digital", "Khilafah (Kepemimpinan) digital", "A", "Akhlak");
+addQ(81, "Yang dimaksud dengan \"Dosa Jariyah\" dalam media sosial adalah ...", "Dosa yang terus mengalir karena menyebarkan konten buruk yang terus dibagikan orang lain", "Dosa karena lupa mematikan data internet", "Dosa karena menggunakan aplikasi bajakan", "Dosa yang dilakukan oleh admin grup", "Dosa karena tidak memiliki pengikut", "A", "Akhlak");
+addQ(82, "Sikap yang benar saat ada orang yang menghina kita di media sosial adalah ...", "Membalasnya dengan hinaan yang lebih kejam", "Bersabar dan tidak terpancing emosi", "Mengajak teman sekelas untuk menyerang akun tersebut", "Melaporkan kepada guru dan orang tua untuk solusi terbaik", "ANSWER B dan D benar", "E", "Akhlak");
+addQ(83, "Menggunakan media sosial untuk memamerkan aurat melanggar prinsip apa?", "Tawakkal", "Ikhlas", "Syukur", "Iffah (Menjaga kehormatan diri)", "Sabar", "D", "Akhlak");
+addQ(84, "Contoh penggunaan media sosial untuk \"Amar Ma'ruf Nahi Munkar\" adalah ...", "Membagikan video tutorial masak", "Mengunggah foto liburan keluarga", "Menjual barang dagangan secara jujur", "Mengajak orang lain berbuat kebaikan melalui status yang inspiratif", "Mengkritik teman yang salah secara terbuka", "D", "Dakwah");
+addQ(85, "Salah satu etika saat masuk ke grup WhatsApp atau platform diskusi adalah ...", "Langsung mengirim iklan tanpa izin", "Mengirim spam stiker secara terus menerus", "Mengucapkan salam dan memperkenalkan diri jika diperlukan", "Menghapus anggota lain tanpa alasan", "Mengintip percakapan tanpa pernah merespons", "C", "AdabMedsos");
+addQ(86, "Apa makna dari Istilah \"Medsos Sehat\"?", "Hanya berisi konten olahraga", "Membawa pengaruh positif bagi mental dan spiritual pengguna", "Memiliki filter cahaya biru untuk mata", "Tidak memiliki iklan sama sekali", "Hanya bisa dibuka oleh orang dewasa", "B", "AdabMedsos");
+addQ(87, "Perbuatan memanipulasi foto orang lain agar terlihat buruk dan menjadi bahan tertawaan (meme negatif) termasuk kategori apa?", "Istihza' (Mengolok-olok)", "I'tidal (Adil)", "Istiqomah (Teguh)", "Ijtihad (Berusaha)", "Ihsan (Berbuat baik)", "A", "Akhlak");
+addQ(88, "Allah SWT berfirman dalam QS. Al-Isra ayat 36 bahwa pendengaran, penglihatan, dan hati akan...", "Diberi hadiah jika rajin bermedsos", "Dibiarkan saja tanpa pengawasan", "Ditutup aksesnya di dunia maya", "Dimintai pertanggungjawabannya", "Menjadi saksi kehebatan manusia", "D", "Tafsir");
+addQ(89, "Berikut ini yang bukan cara menghindari sifat \"Hasad\" (Iri dengki) saat melihat kesuksesan orang lain di media sosial, adalah ...", "Mengucapkan \"Masya Allah\"", "Mendoakan kebaikan bagi orang tersebut", "Mencari-cari kekurangan di balik kesuksesannya", "Bersyukur atas nikmat yang kita miliki sendiri", "Menjadikannya motivasi untuk belajar lebih giat", "C", "Akhlak");
+addQ(90, "Apa alasan Konten yang mengandung \"Fitnah\" di media sosial sangat berbahaya?", "Fitnah lebih kejam daripada pembunuhan", "Dapat merusak reputasi seseorang selamanya", "Memecah belah persatuan bangsa", "Membuat kegaduhan di masyarakat", "Semua jawaban benar", "E", "Akhlak");
+addQ(91, "Jika kita tanpa sengaja menyebarkan berita yang ternyata salah, tindakan yang paling ksatria menurut Islam adalah ...", "Menghapus postingan diam-diam", "Memblokir orang yang memberi tahu kesalahan kita", "Menyalahkan sumber berita awal", "Berhenti menggunakan media sosial selamanya", "Meminta maaf secara terbuka dan mengklarifikasi kesalahan tersebut", "E", "Akhlak");
+addQ(92, "Sifat \"Siddiq\" dalam bermedia sosial adalah ...", "Menuliskan informasi sesuai dengan fakta yang ada", "Menggunakan nama asli di profil", "Berkata jujur meskipun menyakitkan hati orang lain", "Tidak pernah berbohong dalam membuat konten", "Semua benar", "E", "Akhlak");
+addQ(93, "Media sosial dapat memicu penyakit hati \"Ujub\". Ujub adalah ...", "Iri pada kesuksesan orang lain", "Marah karena tidak mendapat like", "Mengagumi diri sendiri secara berlebihan", "Merasa paling bodoh di dunia maya", "Takut tertinggal tren terbaru", "C", "Akhlak");
+addQ(94, "\"Think before you post\" (Pikirkan sebelum mengunggah) sejalan dengan konsep Islam. Apa konsep tersebut?", "Tadabbur", "Tafakkur", "Tasamuh", "Ta'aruf", "Tawakkal", "B", "Akhlak");
+addQ(95, "Menggunakan kuota internet untuk hal-hal yang tidak bermanfaat dan hanya membuang waktu disebut perilaku apa?", "Hemat", "Kreatif", "Produktif", "Mubazir atau Tabzir", "Efektif", "D", "Akhlak");
+addQ(96, "Seseorang yang menggunakan media sosial untuk menipu dalam transaksi jual beli online telah melanggar prinsip apa?", "Muamalah yang benar", "Ibadah mahdah", "Syariat nikah", "Hukum waris", "Zakat mal", "A", "Muamalah");
+addQ(97, "Ketika seorang murid SMK menggunakan LinkedIn atau platform profesional untuk mencari ilmu, maka ia telah menggunakan medsos untuk apa?", "Bersenang-senang", "Mencari musuh", "Meningkatkan kapasitas diri (Self-improvement)", "Pamer kecerdasan", "Mengisi waktu luang saja", "C", "AdabMedsos");
+addQ(98, "Apa tujuan Larangan menyebarkan konten pornografi dan pornoaksi di media social?", "Keamanan perangkat (HP)", "Moralitas dan kesucian jiwa", "Kecepatan internet", "Kapasitas memori penyimpanan", "Hubungan dengan provider", "B", "Akhlak");
+addQ(99, "Karakter \"Ulul Albab\" dalam bermedia sosial dicirikan dengan apa?", "Memakan semua informasi mentah-mentah", "Selalu ingin menang sendiri saat debat", "Menggunakan akal pikiran yang sehat untuk memilah informasi", "Menghujat siapa saja yang berbeda pendapat", "Hanya aktif saat malam hari", "C", "Akhlak");
+addQ(100, "Kesimpulan dari adab bermedia sosial bagi seorang muslim adalah ...", "Gunakan media sosial sesukanya tanpa aturan", "Jadikan media sosial sebagai ladang amal jariyah, bukan dosa jariyah", "Hindari media sosial sama sekali agar tidak berdosa", "Fokus hanya pada jumlah pengikut (followers)", "Bermedia sosial hanya jika ada tugas sekolah", "B", "AdabMedsos");
+
+// --------------------- 101 - 125 IMAN & MALU (sesuai file) -------------------------
+addQ(101, "Apa Bahasa Arab dari kata \"malu\"?", "Al-Khauf", "Al-Haya'", "Al-Wara'", "Al-Ikhlas", "Al-Muru'ah", "B", "ImanMalu");
+addQ(102, "Malu merupakan salah satu cabang dari apa?", "Islam", "Ihsan", "Iman", "Takwa", "Ibadah", "C", "ImanMalu");
+addQ(103, "Berdasarkan hadis Nabi SAW, malu adalah sebagian dari apa?", "Kekayaan", "Kehormatan", "Iman", "Kepintaran", "Keberanian", "C", "ImanMalu");
+addQ(104, "Sifat malu yang merupakan anugerah Allah sejak lahir adalah...", "Muktasab", "Garizi (Naluri)", "Syar'i", "Aqli", "Nafsi", "B", "ImanMalu");
+addQ(105, "Malu yang didapatkan melalui proses latihan dan ilmu adalah ...", "Garizi", "Muktasab (Usaha)", "Fitrah", "Alami", "Jati diri", "B", "ImanMalu");
+addQ(106, "Manakah di bawah ini yang merupakan penerapan sifat malu yang tepat?", "Malu menghadiri pengajian umum", "Malu bertanya saat pelajaran di kelas", "Malu tidak mengerjakan tugas sekolah", "Malu menjalankan salat berjamaah di masjid", "Malu memakai jilbab karena diejek teman", "C", "ImanMalu");
+addQ(107, "Sifat malu berfungsi sebagai kontrol diri agar seseorang tidak melakukan apa?", "Amal saleh", "Perbuatan maksiat", "Kebaikan sosial", "Shalat lima waktu", "Tolong-menolong", "B", "ImanMalu");
+addQ(108, "Apa saja pembagian malu menurut para ulama terdiri dari tiga jenis?", "Orang tua, guru, dan teman", "Allah SWT, sesama manusia, dan diri sendiri", "Diri sendiri, setan, dan malaikat", "Nabi, sahabat, dan ulama", "Alam semesta, hewan, dan tumbuhan", "B", "ImanMalu");
+addQ(109, "Salah satu ciri orang yang malu kepada Allah SWT adalah ...", "Selalu pamer saat beribadah", "Menjaga kepala dan apa yang dipikirkannya", "Takut hanya ketika dilihat orang lain", "Berbuat dosa secara sembunyi-sembunyi", "Mengabaikan perintah agama", "B", "ImanMalu");
+addQ(110, "Malu kepada diri sendiri dibuktikan apa?", "Tidak mau mandi saat sendirian", "Tetap menjaga kehormatan meskipun tidak ada yang melihat", "Selalu menyalahkan diri sendiri secara berlebihan", "Merasa rendah diri di hadapan orang sukses", "Sering menyendiri di kamar", "B", "ImanMalu");
+addQ(111, "Apa dampak bagi seseorang yang sudah kehilangan rasa malu?", "Hidupnya menjadi lebih tenang", "Mudah terjerumus dalam perilaku buruk dan rendah", "Dihargai oleh masyarakat modern", "Mendapatkan banyak teman", "Menjadi lebih percaya diri", "B", "ImanMalu");
+addQ(112, "Rasulullah SAW bersabda: \"Jika kamu tidak malu, maka...\" Apa lanjutan dari hadits tersebut?", "Berhentilah berbuat dosa", "Berbuatlah sesukamu", "Segeralah bertobat", "Mintalah ampunan", "Pergilah dari bumi ini", "B", "ImanMalu");
+addQ(113, "Malu yang menghalangi seseorang untuk menuntut ilmu atau menjalankan kebenaran hukumnya adalah ...", "Wajib", "Sunnah", "Tercela (Malu yang salah tempat)", "Mubah", "Mulia", "C", "ImanMalu");
+addQ(114, "Apa dampak dari sifat malu?", "Kerugian materi", "Kebaikan semata", "Rasa takut yang berlebih", "Kebencian orang lain", "Kesombongan diri", "B", "ImanMalu");
+addQ(115, "Apa manfaat bagi orang yang memiliki sifat malu?", "Impulsif dalam bertindak", "Berhati-hati dalam berucap dan bertindak", "Sering merendahkan orang lain", "Ingin selalu menjadi pusat perhatian", "Merasa paling benar", "B", "ImanMalu");
+addQ(116, "Malu merupakan ciri khas akhlak dari orang yang bagaimana?", "Kaya raya", "Beriman", "Berkuasa", "Terkenal", "Berpendidikan tinggi", "B", "ImanMalu");
+addQ(117, "Mengapa malu disebut sebagai pengendali nafsu?", "Karena malu membuat orang menjadi takut", "Karena malu mencegah seseorang dari tindakan yang merusak harga diri", "Karena malu membatasi ruang gerak manusia", "Karena malu membuat orang tidak berani bicara", "Karena malu identik dengan rasa sedih", "B", "ImanMalu");
+addQ(118, "Salah satu manfaat memiliki rasa malu bagi seorang pelajar adalah ...", "Menjadi pendiam dan tidak aktif di kelas", "Terhindar dari perilaku menyontek saat ujian", "Selalu merasa minder dengan kemampuan teman", "Menghindari organisasi sekolah", "Tidak berani mengemukakan pendapat", "B", "ImanMalu");
+addQ(119, "Dalam tinjauan sosiologis, rasa malu membantu menjaga apa?", "Kesenjangan sosial", "Norma dan adat kebiasaan masyarakat", "Konflik antar warga", "Kebebasan individu tanpa batas", "Persaingan bisnis", "B", "ImanMalu");
+addQ(120, "Malu kepada sesama manusia sebaiknya didasari oleh apa?", "Rasa takut akan sanksi hukum", "Keinginan untuk dipuji", "Menjaga muru'ah (kehormatan diri)", "Rasa rendah diri", "Gengsi yang tinggi", "C", "ImanMalu");
+addQ(121, "Apa perbedaan mendasar antara malu dan tidak percaya diri (minder)?", "Malu adalah sifat positif, minder adalah sifat negatif", "Malu membuat orang malas, minder membuat orang rajin", "Malu hanya untuk urusan agama, minder untuk urusan dunia", "Tidak ada perbedaan di antara keduanya", "Malu berasal dari lingkungan, minder berasal dari hati", "A", "ImanMalu");
+addQ(122, "Allah SWT lebih berhak untuk kita memiliki rasa malu kepada-Nya daripada kepada manusia. Hal ini ditegaskan di mana?", "Hadis Nabi SAW", "Pendapat ilmuwan", "Peraturan sekolah", "Kitab sejarah", "Undang-undang", "A", "ImanMalu");
+addQ(123, "Sifat malu yang berlebihan hingga menghambat aktivitas sosial yang positif disebut ...", "Malu syar'i", "Al-Khajalu (Malu yang membelenggu/kecemasan sosial)", "Al-Haya' al-Imani", "Malu muktasab", "Malu fitrah", "B", "ImanMalu");
+addQ(124, "Seseorang yang memiliki rasa malu kepada Allah akan senantiasa bagaimana?", "Beribadah hanya di masjid", "Merasa diawasi oleh Allah di mana pun berada", "Meminta bantuan kepada sesama manusia saja", "Menganggap remeh dosa-dosa kecil", "Mencari perhatian orang lain dalam beramal", "B", "ImanMalu");
+addQ(125, "Hikmah memiliki sifat malu adalah ...", "Dijauhi oleh lingkungan pergaulan", "Menjadi orang yang lemah dan penakut", "Menghantarkan seseorang ke surga", "Membuat hidup terasa berat", "Membatasi kreativitas diri", "C", "ImanMalu");
+
+// --------------------- 126 - 160 PEMBAHARUAN ISLAM (LENGKAP) -------------------------
+addQ(126, "Kapan zaman kebangkitan Islam atau masa modern dimulai?", "1500 M", "1700 M", "1800 M", "1900 M", "2000 M", "C", "Pembaharuan");
+addQ(127, "Peristiwa sejarah yang menjadi titik awal kesadaran dunia Islam akan ketertinggalannya dari Barat adalah ...", "Revolusi Industri di Inggris", "Ekspedisi Napoleon Bonaparte ke Mesir (1798)", "Runtuhnya Kekhalifahan Abbasiyah", "Perang Salib", "Jatuhnya Konstantinopel", "B", "Pembaharuan");
+addQ(128, "Salah satu faktor intern kemunduran umat Islam sebelum masa modern adalah ...", "Penjajahan bangsa Eropa", "Berkembangnya ajaran mistik yang menjauhkan dari dunia", "Kemajuan teknologi Barat", "Kurangnya sumber daya alam", "Serangan bangsa Mongol", "B", "Pembaharuan");
+addQ(129, "Tujuan utama dari gerakan Pan-Islamisme adalah ...", "Menguasai ekonomi dunia", "Mempersatukan umat Islam di seluruh dunia untuk melawan penjajahan", "Mendirikan negara berdasarkan satu suku bangsa", "Menghapus tradisi lokal dalam Islam", "Mempelajari ilmu sihir dari Barat", "B", "Pembaharuan");
+addQ(130, "Tokoh yang dianggap sebagai Bapak Pembangunan Mesir Modern karena jasanya memasukkan ilmu pengetahuan dan teknologi Barat adalah ...", "Muhammad Ali Pasya", "Muhammad Abduh", "Rasyid Ridha", "Khedive Ismail", "Saad Zaghlul", "A", "Pembaharuan");
+addQ(131, "Salah satu ide pembaharuan Muhammad Abduh dalam bidang pendidikan adalah ...", "Menutup sekolah-sekolah umum", "Memasukkan ilmu pengetahuan modern ke dalam kurikulum lembaga pendidikan Islam", "Melarang penggunaan bahasa Arab", "Mengutamakan hafalan tanpa pemahaman", "Menghapus pendidikan agama", "B", "Pembaharuan");
+addQ(132, "Majalah \"Al-Manar\" yang sangat berpengaruh dalam menyebarkan ide-ide pembaharuan Islam diterbitkan oleh siapa?", "Jamaluddin al-Afghani", "Sayyid Qutb", "Rasyid Ridha", "Muhammad Ali Jinnah", "Mustafa Kemal Ataturk", "C", "Pembaharuan");
+addQ(133, "Sultan Mahmud II dari Turki Utsmani melakukan pembaharuan dengan cara apa?", "Menghapus pasukan Janissary yang sudah korup", "Menjual aset negara ke Eropa", "Melarang umat Islam berdagang", "Membubarkan lembaga ulama", "Menyerah tanpa syarat kepada Rusia", "A", "Pembaharuan");
+addQ(134, "Gerakan Wahabiyah di Arab Saudi dipelopori oleh Muhammad bin Abdul Wahab. Fokus utamanya adalah...", "Modernisasi gaya berpakaian", "Pemurnian ajaran Islam dari syirik, bid'ah, dan khurafat", "Kerjasama dengan penjajah Inggris", "Pengembangan seni musik Islami", "Ekspansi militer ke Eropa", "B", "Pembaharuan");
+addQ(135, "Siapakah tokoh pembaharu Islam dari India yang mendirikan Aligarh Muslim University?", "Muhammad Iqbal", "Sayyid Ahmad Khan", "Syah Waliullah", "Abul A'la al-Maududi", "Muhammad Ali Jinnah", "B", "Pembaharuan");
+addQ(136, "Apa isi dari Pemikiran Sayyid Ahmad Khan?", "Umat Islam harus menjauhi ilmu pengetahuan Barat", "Islam tidak sejalan dengan ilmu pengetahuan modern", "Umat Islam India harus bekerjasama dengan Inggris demi pendidikan dan kemajuan", "Perlawanan bersenjata adalah satu-satunya jalan", "Umat Islam harus kembali hidup seperti zaman abad pertengahan", "C", "Pembaharuan");
+addQ(137, "Apa inti dari pemikiran Muhammad Iqbal mengenai ijtihad?", "Ijtihad sudah tertutup", "Ijtihad hanya boleh dilakukan oleh ulama kuno", "Ijtihad adalah prinsip gerak dalam struktur Islam yang harus dihidupkan kembali", "Ijtihad tidak diperlukan lagi karena sudah ada teknologi", "Ijtihad harus mengikuti kemauan penjajah", "C", "Pembaharuan");
+addQ(138, "Pendiri organisasi Muhammadiyah yang fokus pada pemurnian ajaran dan sosial-pendidikan adalah ...", "KH Hasyim Asy'ari", "KH Ahmad Dahlan", "Haji Samanhudi", "H.O.S Cokroaminoto", "Agus Salim", "B", "Pembaharuan");
+addQ(139, "Apa tujuan Organisasi Nahdlatul Ulama (NU) didirikan oleh KH Hasyim Asy'ari pada tahun 1926?", "Mendukung penjajah Belanda", "Menghapus sistem pesantren", "Menjaga dan melestarikan ajaran Islam Ahlussunnah wal Jama'ah bermadzhab", "Mengikuti paham Wahabi sepenuhnya", "Membubarkan kerajaan-kerajaan Islam di Nusantara", "C", "Pembaharuan");
+addQ(140, "Salah satu dampak positif perkembangan Islam masa modern bagi umat Islam adalah ...", "Semakin banyaknya umat Islam yang meninggalkan ibadah", "Munculnya negara-negara Islam yang merdeka dari penjajahan", "Hilangnya identitas keislaman", "Dominasi bahasa Barat atas bahasa Arab", "Berkurangnya jumlah masjid", "B", "Pembaharuan");
+addQ(141, "Dalam bidang sains, Apa tujuan tokoh pembaharu umat Islam?", "Mengharamkan sains karena buatan kafir", "Menyeimbangkan antara ilmu agama dan ilmu umum", "Mempelajari sains hanya untuk berperang", "Meninggalkan Al-Qur'an demi sains", "Menganggap sains sebagai sihir", "B", "Pembaharuan");
+addQ(142, "Tokoh pembaharu yang menggagas penghapusan jabatan Khalifah dan mengubah Turki menjadi negara Republik sekuler adalah ...", "Namik Kemal", "Sultan Abdul Hamid II", "Mustafa Kemal Ataturk", "Midhat Pasya", "Anwar Pasya", "C", "Pembaharuan");
+addQ(143, "Apa yang dimaksud dengan \"Tajdid\" dalam istilah pembaharuan Islam?", "Perang", "Perdamaian", "Pembaharuan/Pemulihan", "Penghancuran", "Perpindahan", "C", "Pembaharuan");
+addQ(144, "Salah satu ciri pemikiran Islam modern adalah ...", "Menolak segala bentuk perubahan", "Bersifat rasional dan terbuka terhadap kemajuan", "Mengisolasi diri dari pergaulan internasional", "Mengutamakan taklid buta", "Menghidupkan kembali sistem perbudakan", "B", "Pembaharuan");
+addQ(145, "Mengapa umat Islam pada awal masa modern merasa perlu belajar ke Barat?", "Karena Barat memiliki teknologi dan organisasi militer yang lebih maju", "Karena ingin berpindah keyakinan", "Karena tanah air mereka sudah tidak subur", "Karena diperintah oleh para nabi", "Karena budaya Barat lebih sopan", "A", "Pembaharuan");
+addQ(146, "Karya monumental Muhammad Abduh yang menjelaskan tentang tauhid secara rasional adalah ...", "Al-Umm", "Risalah at-Tauhid", "Ihya Ulumuddin", "Tafsir Al-Azhar", "Al-Manar", "B", "Pembaharuan");
+addQ(147, "Gerakan Paderi di Minangkabau pada awalnya merupakan gerakan apa?", "Politik melawan raja", "Pembaharuan/pemurnian ajaran Islam (terpengaruh Wahabi)", "Perdagangan rempah-rempah", "Kesenian daerah", "Kerjasama dengan VOC", "B", "Pembaharuan");
+addQ(148, "Tokoh pembaharu yang mengobarkan semangat \"Jihad\" melawan penjajah di Libya adalah ...", "Omar Mukhtar", "Ahmad Dahlan", "Syekh Yusuf", "Pangeran Diponegoro", "Sultan Hasanuddin", "A", "Pembaharuan");
+addQ(149, "Perkembangan Islam di bidang arsitektur masa modern ditandai dengan apa?", "Pembangunan gedung yang hanya meniru gaya kuno", "Perpaduan gaya tradisional Islami dengan teknologi konstruksi modern", "Larangan membangun masjid yang megah", "Penggunaan kayu sebagai satu-satunya bahan bangunan", "Penghapusan kubah pada masjid", "B", "Pembaharuan");
+addQ(150, "Salah satu universitas tertua di dunia yang menjadi pusat pembaharuan pemikiran Islam di Mesir adalah ...", "Universitas Oxford", "Universitas Al-Azhar", "Universitas Harvard", "Universitas Ummul Quro", "Universitas Teheran", "B", "Pembaharuan");
+addQ(151, "Berikut yang bukan merupakan faktor pendorong lahirnya gerakan pembaharuan Islam adalah ...", "Adanya penjajahan Barat atas dunia Islam", "Kesadaran akan kelemahan internal umat Islam", "Adanya kontak antara intelektual Muslim dengan pemikiran Barat", "Umat Islam sudah merasa paling maju di dunia", "Keinginan untuk kembali kepada Al-Qur'an dan Hadis yang murni", "D", "Pembaharuan");
+addQ(152, "Ide \"Islamisme\" yang dibawa Jamaluddin al-Afghani bertujuan untuk apa?", "Kejayaan bangsa Arab saja", "Identitas Islam sebagai pemersatu politik mengatasi perbedaan suku", "Kerjasama total dengan ideologi Komunisme", "Pemisahan agama dari urusan negara", "Penghapusan hukum syariat", "B", "Pembaharuan");
+addQ(153, "Di bidang literatur, perkembangan Islam modern ditandai dengan munculnya apa?", "Larangan menulis buku selain kitab kuning", "Percetakan-percetakan buku dan surat kabar Islam", "Pembakaran karya-karya filosof Muslim", "Penghapusan sastra Arab", "Dominasi tradisi lisan saja", "B", "Pembaharuan");
+addQ(154, "Salah satu nilai karakter yang dapat diambil dari tokoh pembaharu Islam adalah ...", "Putus asa dalam menghadapi tantangan", "Taklid (ikut-ikutan) tanpa dasar", "Kerja keras, disiplin, dan cinta ilmu pengetahuan", "Membenci budaya orang lain tanpa alasan", "Tertutup terhadap saran dan kritik", "C", "Pembaharuan");
+addQ(155, "Pembaharuan di bidang politik pada masa modern memunculkan konsep apa?", "Monarki absolut yang turun temurun", "Demokrasi dan Konstitusionalisme dalam bingkai Islam", "Sistem kasta dalam masyarakat", "Negara tanpa pemimpin", "Penyerahan kekuasaan total kepada penjajah", "B", "Pembaharuan");
+addQ(156, "Paham yang menyatakan bahwa urusan agama harus dipisahkan dari urusan negara disebut ...", "Liberalisme", "Sekularisme", "Sosialisme", "Kapitalisme", "Teokrasi", "B", "Pembaharuan");
+addQ(157, "Organisasi Persatuan Islam (PERSIS) di Indonesia lebih fokus pada pembaharuan di bidang apa?", "Ekonomi mikro", "Politik praktis", "Pemurnian ibadah dan kembali ke Al-Qur'an/Sunnah secara ketat", "Kesenian tari", "Pertanian", "C", "Pembaharuan");
+addQ(158, "Rasyid Ridha berpendapat bahwa kemunduran umat Islam disebabkan karena apa?", "Terlalu banyak membaca Al-Qur'an", "Meninggalkan ilmu pengetahuan dan salah memahami ajaran agama", "Tidak memiliki senjata nuklir", "Terlalu fokus pada perdagangan", "Tidak mau belajar bahasa Inggris", "B", "Pembaharuan");
+addQ(159, "Apa peran penting perempuan dalam masa pembaharuan Islam?", "Dilarang keluar rumah sama sekali", "Mulai mendapatkan hak pendidikan yang setara untuk kemajuan umat", "Hanya bertugas di dapur", "Tidak boleh membaca buku", "Dilarang berorganisasi", "B", "Pembaharuan");
+addQ(160, "Pada masa modern, bahasa yang menjadi pengantar ilmu pengetahuan di banyak negara Islam selain bahasa Arab adalah ...", "Bahasa Latin", "Bahasa Sansekerta", "Bahasa Inggris dan Prancis (akibat kolonialisme dan transfer ilmu)", "Bahasa Isyarat", "Bahasa Mesir Kuno", "C", "Pembaharuan");
+
+// --------------------- 161 - 200 AKHLAK (IFFAH, ZUHUD, dll) LENGKAP -------------------------
+addQ(161, "Tokoh pembaharu yang menekankan pentingnya penguasaan bahasa asing agar umat Islam dapat menyerap ilmu pengetahuan Barat adalah ...", "Muhammad Ali Pasya", "Sultan Mahmud II", "Sayyid Ahmad Khan", "Benar Semua", "Salah Semua", "D", "Akhlak");
+addQ(162, "Pembaharuan dalam Islam sering disebut dengan istilah \"Modernisme Islam\", apa artinya?", "Mengubah syariat Islam agar sama dengan Barat", "Menyesuaikan pemahaman keagamaan dengan perkembangan zaman tanpa meninggalkan prinsip dasar", "Menghapus kewajiban shalat", "Mengganti Al-Qur'an dengan buku sains", "Membenci segala hal yang berbau tradisional", "B", "Akhlak");
+addQ(163, "Salah satu hasil nyata pembaharuan di bidang hukum di beberapa negara Islam modern adalah ...", "Penghapusan semua hukum", "Kodifikasi hukum (penyusunan hukum dalam kitab undang-undang)", "Penggunaan hukum rimba", "Hukum hanya untuk rakyat miskin", "Larangan adanya hakim", "B", "Akhlak");
+addQ(164, "Ideologi yang menekankan kedaulatan bangsa sendiri dan sering digunakan umat Islam untuk merdeka adalah ...", "Komunisme", "Nasionalisme", "Imperialisme", "Feodalisme", "Fasisme", "B", "Akhlak");
+addQ(165, "Tujuan utama pengiriman pelajar-pelajar Muslim ke Eropa oleh para penguasa Muslim (seperti Muhammad Ali Pasya) adalah ...", "Agar mereka menetap di sana", "Agar mereka belajar gaya hidup mewah", "Agar mereka mempelajari sains dan teknologi untuk diterapkan di dalam negeri", "Untuk mencari jodoh orang Eropa", "Untuk berlibur", "C", "Akhlak");
+addQ(166, "Salah satu tantangan umat Islam di masa modern saat ini adalah ...", "Terlalu banyak sumber daya alam", "Arus globalisasi dan digitalisasi yang jika tidak disikapi dengan bijak dapat mengikis moral", "Kurangnya jumlah penduduk", "Tidak adanya internet", "Wilayah yang terlalu sempit", "B", "Akhlak");
+addQ(167, "Apa sikap seorang pelajar Muslim dalam menghadapi kemajuan teknologi di zaman modern?", "Menolak karena teknologi itu bid'ah", "Menerima dengan kritis dan memanfaatkannya untuk dakwah serta kebaikan", "Menggunakan teknologi hanya untuk bermain game sepanjang hari", "Membenci penemunya", "Merusak fasilitas teknologi yang ada", "B", "Akhlak");
+addQ(168, "Munculnya organisasi internasional seperti OKI (Organisasi Kerja Sama Islam) merupakan perwujudan modern dari ide siapa?", "Sekularisme", "Pan-Islamisme (Persatuan umat Islam sedunia)", "Kapitalisme", "Atheisme", "Hinduisme", "B", "Akhlak");
+addQ(169, "Secara bahasa, apa arti kata iffah?", "Kemurahan hati", "Menjauhkan diri dari hal yang tidak baik", "Keberanian dalam bertindak", "Ketenangan jiwa", "Keadilan", "B", "Akhlak");
+addQ(170, "Upaya menjaga diri dari segala bentuk keburukan dan memelihara kehormatan diri disebut ...", "Zuhud", "Syaja'ah", "Iffah", "Tawadhu", "Qana'ah", "C", "Akhlak");
+addQ(171, "Seorang pelajar yang menolak diajak membolos demi menjaga nama baik sekolah dan orang tua mencerminkan sikap apa?", "Ikhlas", "Syukur", "Iffah", "Sabar", "Ridha", "C", "Akhlak");
+addQ(172, "Lawan dari sikap iffah adalah al-fujur, apa artinya?", "Kikir", "Sombong", "Berlebih-lebihan dalam kemaksiatan", "Putus asa", "Khianat", "C", "Akhlak");
+addQ(173, "Dalam menjaga kehormatan, Islam mengajarkan untuk menutup aurat. Fungsi utama menutup aurat adalah ...", "Mengikuti tren fashion", "Melindungi diri dari cuaca", "Menjaga kehormatan diri dan ketaatan kepada Allah", "Membedakan status sosial", "Mempercantik penampilan", "C", "Akhlak");
+addQ(174, "Salah satu cara menjaga iffah dalam berpakaian bagi muslimah adalah ...", "Berpakaian ketat asal tertutup", "Menggunakan pakaian yang transparan", "Memakai pakaian yang tidak membentuk lekuk tubuh", "Memakai perhiasan yang mencolok", "Mengikuti gaya berpakaian orang barat", "C", "Akhlak");
+addQ(175, "Sikap menahan diri dari meminta-minta kepada orang lain walaupun dalam keadaan sangat membutuhkan adalah bentuk iffah dalam hal apa?", "Lisan", "Perbuatan", "Harta/Ekonomi", "Penglihatan", "Pendengaran", "C", "Akhlak");
+addQ(176, "Berikut ini yang bukan manfaat memiliki sifat iffah adalah ...", "Terpeliharanya kehormatan diri", "Mendapatkan kepercayaan dari orang lain", "Menjadi sombong karena merasa paling suci", "Menjauhkan diri dari dosa zina", "Mendapatkan ketenangan batin", "C", "Akhlak");
+addQ(177, "Potongan ayat \"Walyasta'fifi lladzina la yajiduna nikahan\" memerintahkan orang yang belum mampu menikah untuk apa?", "Berpuasa terus-menerus", "Mencari pinjaman modal", "Menjaga kesucian diri (iffah)", "Mengasingkan diri", "Bekerja keras tanpa henti", "C", "Akhlak");
+addQ(178, "Menjaga pandangan dari hal-hal yang diharamkan (gadhul bashar) merupakan bagian dari apa?", "Iffah anggota badan", "Zuhud duniawi", "Ikhlas beramal", "Syaja'ah nafsiyah", "Tawakal kepada Allah", "A", "Akhlak");
+addQ(179, "Kata zuhud secara sederhana adalah ...", "Mencintai dunia sepenuhnya", "Meninggalkan sesuatu karena menganggapnya rendah dibanding hal lain yang lebih mulia", "Tidak mau bekerja karena hanya ingin ibadah", "Menjadi miskin agar masuk surga", "Membenci orang kaya", "B", "Akhlak");
+addQ(180, "Orang yang zuhud melihat dunia sebagai apa?", "Tujuan utama hidup", "Penghalang kebahagiaan", "Sarana/ladang untuk mencapai akhirat", "Beban yang menyengsarakan", "Tempat untuk berfoya-foya", "C", "Akhlak");
+addQ(181, "Inti dari sikap zuhud adalah ...", "Tidak memiliki harta sedikitpun", "Memakai pakaian yang kotor dan robek", "Hati yang tidak terikat oleh kesenangan duniawi", "Menjauh dari keramaian orang", "Berhenti sekolah untuk berdzikir", "C", "Akhlak");
+addQ(182, "Nabi Muhammad SAW adalah contoh orang yang paling zuhud, namun beliau tetap apa?", "Menjadi raja yang sombong", "Bekerja dan berdagang secara jujur", "Menumpuk harta untuk warisan", "Menolak makanan yang enak", "Tidak pernah berpakaian rapi", "B", "Akhlak");
+addQ(183, "Manfaat memiliki sifat zuhud dalam kehidupan modern adalah ...", "Terhindar dari gaya hidup hedonis dan konsumtif", "Menjadi tertinggal dalam teknologi", "Tidak perlu membayar pajak", "Memiliki banyak pengikut di media sosial", "Selalu merasa kurang dalam harta", "A", "Akhlak");
+addQ(184, "Sifat malu (al-haya') dalam Islam dianggap sebagai bagian dari apa?", "Kelemahan mental", "Iman", "Kebodohan", "Kesombongan", "Keputusasaan", "B", "Akhlak");
+addQ(185, "Malu yang terpuji adalah ...", "Mencegah seseorang untuk berbuat maksiat", "Mencegah seseorang bertanya saat pelajaran", "Mencegah seseorang maju menjadi ketua kelas", "Membuat seseorang takut bicara di depan umum", "Membuat seseorang minder dengan kemiskinannya", "A", "Akhlak");
+addQ(186, "Jika seseorang sudah tidak memiliki rasa malu, maka akibatnya adalah ...", "Menjadi orang yang lebih berani", "Berbuat sekehendak hatinya tanpa beban dosa", "Mudah mendapatkan teman", "Cepat meraih kesuksesan dunia", "Dihormati oleh masyarakat", "B", "Akhlak");
+addQ(187, "Malu kepada Allah SWT ditunjukkan dengan cara apa?", "Selalu bersembunyi saat berdoa", "Menjaga kepala dan apa yang dipikirkannya dari hal buruk", "Tidak mau makan di depan orang lain", "Menjauhi keramaian masjid", "Selalu menangis di depan umum", "B", "Akhlak");
+addQ(188, "\"Ikhlas\" berasal dari bahasa Arab yang artinya adalah ...", "Bercampur", "Bersih atau murni", "Berwarna", "Berani", "Berhati-hati", "B", "Akhlak");
+addQ(189, "Melakukan amal kebaikan semata-mata karena mengharap rida Allah SWT disebut ...", "Riya", "Sum'ah", "Ikhlas", "Takabur", "Ujub", "C", "Akhlak");
+addQ(190, "Lawan dari sikap ikhlas adalah ...", "Kikir", "Sabar", "Riya", "Tamak", "Dusta", "C", "Akhlak");
+addQ(191, "Seseorang yang ikhlas dalam beramal, manfaatnya adalah ...", "Kecewa jika tidak dipuji", "Sama saja perasaannya saat dipuji maupun dicela", "Marah jika bantuannya tidak dihargai", "Ingin semua orang tahu kebaikannya", "Bangga dengan hasil kerjanya yang hebat", "B", "Akhlak");
+addQ(192, "Syarat diterimanya amal ibadah selain sesuai tuntunan syariat adalah ...", "Dilakukan dengan cepat", "Dilakukan dengan ikhlas", "Dilihat oleh banyak orang", "Menghabiskan banyak biaya", "Mendapat sertifikat penghargaan", "B", "Akhlak");
+addQ(193, "Menjaga kehormatan lisan dapat dilakukan dengan cara apa?", "Mengkritik orang lain di media sosial", "Berkata jujur dan tidak mengadu domba", "Berdiam diri meskipun melihat kemungkaran", "Selalu memuji diri sendiri", "Menceritakan aib teman dekat", "B", "Akhlak");
+addQ(194, "Salah satu bentuk menjaga kehormatan di media sosial bagi siswa SMK adalah ...", "Mengunggah foto yang mengundang fitnah", "Berkomentar sopan dan tidak menyebarkan hoaks", "Menulis status yang menyinggung guru", "Melakukan cyber bullying", "Membagikan data pribadi secara bebas", "B", "Akhlak");
+addQ(195, "Menjaga kesucian diri dari perbuatan zina adalah pengamalan dari sifat apa?", "Zuhud", "Iffah", "Ikhlas", "Sabar", "Syukur", "B", "Akhlak");
+addQ(196, "Dalam QS. Al-Ahzab ayat 59, perintah menggunakan jilbab bertujuan agar apa?", "Mudah dikenali dan tidak diganggu (menjaga kehormatan)", "Terlihat lebih cantik dari wanita lain", "Mengikuti budaya Arab", "Menutup identitas diri", "Menghindari debu jalanan", "A", "Akhlak");
+addQ(197, "Mengapa Qana'ah erat kaitannya dengan iffah?", "Orang yang qana'ah tidak akan meminta-minta kepada orang lain", "Qana'ah membuat orang menjadi kaya raya", "Iffah hanya untuk orang miskin", "Keduanya adalah sifat yang merugikan", "Orang yang qana'ah pasti sombong", "A", "Akhlak");
+addQ(198, "Perilaku berikut yang menunjukkan sifat zuhud di lingkungan sekolah adalah ...", "Tidak mau jajan karena ingin terlihat suci", "Belajar sungguh-sungguh namun tidak menyontek demi nilai", "Merusak fasilitas sekolah karena merasa dunia tidak penting", "Tidak mau berteman dengan siswa kaya", "Mengasingkan diri di perpustakaan setiap hari", "B", "Akhlak");
+addQ(199, "Mengapa sifat malu disebut sebagai \"benteng\" bagi seorang mukmin?", "Karena membuat orang takut keluar rumah", "Karena mencegah seseorang terjerumus ke dalam kemaksiatan", "Karena membuat orang sulit berkomunikasi", "Karena memberikan kekuatan fisik yang besar", "Karena melindungi dari serangan musuh", "B", "Akhlak");
+addQ(200, "Apa perwujudan dari sifat Iffah bagi seorang pemimpin SMK (seperti ketua OSIS)?", "Menggunakan dana organisasi untuk kepentingan pribadi", "Mengatur anggota dengan tangan besi", "Menjaga amanah dan tidak menyalahgunakan wewenang", "Selalu ingin tampil paling depan", "Memberikan tugas berat kepada bawahannya", "C", "Akhlak");
+
+// --------------------- 201 - 250 AKHLAK (IKHLAS, MALU, ZUHUD) LENGKAP -------------------------
+addQ(201, "\"Tangan di atas lebih baik daripada tangan di bawah\". Hadits ini memotivasi umat Islam untuk memiliki sifat apa?", "Iffah dan mandiri", "Zuhud yang pasif", "Malu yang berlebihan", "Ikhlas yang terpaksa", "Sabar dalam kemiskinan", "A", "Akhlak");
+addQ(202, "Manfaat ikhlas dalam bekerja bagi siswa SMK saat Praktik Kerja Lapangan (PKL) adalah ...", "Mendapat gaji yang besar", "Pekerjaan terasa ringan dan bernilai ibadah", "Cepat dipromosikan jadi manajer", "Bisa pulang lebih awal", "Tidak perlu menaati aturan perusahaan", "B", "Akhlak");
+addQ(203, "Orang yang menjauhkan diri dari syubhat (hal yang meragukan antara halal dan haram) termasuk menjaga apa?", "Keberaniannya", "Kehormatannya (Iffah)", "Kecerdasannya", "Kekuatannya", "Kekayaannya", "B", "Akhlak");
+addQ(204, "Tingkatan zuhud di mana seseorang tidak merasa gembira dengan apa yang ada dan tidak sedih dengan apa yang hilang disebut ...", "Tingkat rendah", "Tingkat orang awam", "Tingkat muqarabin (orang yang dekat dengan Allah)", "Tingkat terpaksa", "Tingkat pura-pura", "C", "Akhlak");
+addQ(205, "Malu yang dilarang dalam Islam adalah malu dalam hal apa?", "Melakukan kesalahan", "Menuntut ilmu dan membela kebenaran", "Terbuka auratnya", "Berbicara kasar", "Mengganggu tetangga", "B", "Akhlak");
+addQ(206, "Seseorang yang beribadah karena ingin dipuji disebut ...", "Mukhlis", "Muttaqin", "Munafik", "Riya'", "Muhsin", "D", "Akhlak");
+addQ(207, "Dampak negatif dari tidak menjaga kehormatan diri adalah ...", "Hidup menjadi lebih bebas", "Terjerumus dalam pergaulan bebas dan narkoba", "Mendapat pujian dari lingkungan yang salah", "Menjadi terkenal dengan cepat", "Memiliki banyak harta dengan cara haram", "B", "Akhlak");
+addQ(208, "Islam melarang berkhalwat (berduaan antara laki-laki dan perempuan yang bukan mahram) tujuannya adalah ...", "Kesehatan fisik", "Waktu agar produktif", "Kehormatan dan kesucian diri", "Ketenangan lingkungan", "Ekonomi keluarga", "C", "Akhlak");
+addQ(209, "Kaitan antara iman dan menjaga kehormatan adalah ...", "Tidak ada kaitannya sama sekali", "Semakin kuat iman, semakin kuat usaha menjaga kehormatan", "Menjaga kehormatan hanya urusan budaya", "Iman cukup di hati, fisik tidak perlu dijaga", "Orang beriman bebas melakukan apa saja", "B", "Akhlak");
+addQ(210, "Contoh perilaku iffah dalam menanggapi ajakan teman berbuat negatif adalah ...", "Mengikuti agar tidak dijauhi", "Menolak dengan santun dan tetap teguh pada prinsip", "Melaporkan ke polisi secara langsung", "Diam saja tanpa memberi respon", "Menantang berkelahi", "B", "Akhlak");
+addQ(211, "Menjaga kehormatan keluarga dapat dilakukan seorang anak dengan cara apa?", "Memamerkan kekayaan orang tua", "Berprestasi dan berkelakuan baik di masyarakat", "Menutupi kesalahan orang tua meskipun melanggar hukum", "Meminta fasilitas mewah kepada orang tua", "Selalu membela teman daripada keluarga", "B", "Akhlak");
+addQ(212, "Seorang siswa yang zuhud akan menggunakan gadget-nya untuk apa?", "Bermain game hingga lupa waktu", "Mencari informasi yang bermanfaat dan mendukung belajar", "Menonton konten yang tidak pantas", "Menyebarkan aib orang lain", "Mencari perhatian di media sosial", "B", "Akhlak");
+addQ(213, "Hikmah dari sifat malu kepada sesama manusia adalah ...", "Terciptanya tatanan sosial yang sopan dan saling menghargai", "Orang lain menjadi takut kepada kita", "Kita bisa mengontrol orang lain", "Menjadi pribadi yang tertutup", "Mudah dibohongi orang lain", "A", "Akhlak");
+addQ(214, "\"Dunia adalah penjara bagi orang mukmin dan surga bagi orang kafir\". Hadits ini mendorong sikap apa?", "Putus asa", "Zuhud", "Materialistis", "Hedonisme", "Anarkisme", "B", "Akhlak");
+addQ(215, "Menjaga kehormatan diri (iffah) di lingkungan kerja bagi lulusan SMK nanti berarti adalah ...", "Bekerja sesuka hati", "Profesional, jujur, dan tidak menerima suap", "Mencari muka di depan atasan", "Menjatuhkan rekan kerja demi promosi", "Melanggar SOP demi kecepatan kerja", "B", "Akhlak");
+addQ(216, "Ikhlas berarti adalah ...", "melakukan sesuatu karena terpaksa", "melakukan amal hanya karena Allah Swt.", "melakukan pekerjaan agar dipuji", "melakukan ibadah saat dilihat orang", "melakukan kebaikan demi hadiah", "B", "Akhlak");
+addQ(217, "Lawan dari sifat ikhlas adalah ...", "sabar", "syukur", "riya'", "tawakal", "qana'ah", "C", "Akhlak");
+addQ(218, "Apa manfaat bagi orang yang ikhlas?", "mudah menyerah", "mengharapkan pujian manusia", "selalu mengungkit amal", "tetap berbuat baik meskipun tidak dipuji", "malas beribadah", "D", "Akhlak");
+addQ(219, "Berikut contoh perilaku ikhlas di sekolah adalah ...", "belajar agar dipuji guru", "membantu teman karena ingin terkenal", "membersihkan kelas karena Allah Swt.", "bersedekah agar dipuji teman", "rajin ibadah agar dianggap alim", "C", "Akhlak");
+addQ(220, "Allah Swt. menerima amal seseorang apabila dilakukan dengan apa?", "terpaksa", "riya'", "sombong", "ikhlas", "malas", "D", "Akhlak");
+addQ(221, "Tujuan utama orang yang ikhlas dalam beribadah adalah ...", "mendapatkan hadiah", "mendapatkan pujian", "mencari ridha Allah Swt.", "menjadi terkenal", "disukai teman", "C", "Akhlak");
+addQ(222, "Perilaku yang menunjukkan ketidakikhlasan adalah ...", "menolong tanpa pamrih", "beribadah dengan khusyuk", "sedekah agar dipuji orang", "bekerja keras dengan jujur", "membantu orang tua", "C", "Akhlak");
+addQ(223, "Apa manfaat bagi orang yang ikhlas?", "kecewa jika tidak dipuji", "marah jika tidak diberi imbalan", "tenang dalam beramal", "iri kepada orang lain", "malas membantu", "C", "Akhlak");
+addQ(224, "Salah satu manfaat ikhlas adalah ...", "hidup gelisah", "amal menjadi sia-sia", "hati menjadi tenang", "dijauhi teman", "mudah sombong", "C", "Akhlak");
+addQ(225, "Ikhlas dalam belajar berarti adalah ...", "belajar saat ada ujian saja", "belajar agar dipuji teman", "belajar karena Allah Swt.", "belajar demi hadiah", "belajar agar terkenal", "C", "Akhlak");
+addQ(226, "Cara menumbuhkan sifat ikhlas adalah ...", "suka dipuji", "mengingat Allah Swt.", "mencari perhatian", "pamer amal", "membanggakan diri", "B", "Akhlak");
+addQ(227, "Malu adalah ...", "sifat tercela", "perasaan enggan melakukan keburukan", "sikap takut kepada manusia", "perilaku sombong", "sikap putus asa", "B", "Akhlak");
+addQ(228, "Malu termasuk cabang dari apa?", "kufur", "nifak", "iman", "sombong", "syirik", "C", "Akhlak");
+addQ(229, "Siswa yang malu datang terlambat menunjukkan sikap apa?", "sombong", "malas", "tanggung jawab", "riya'", "dengki", "C", "Akhlak");
+addQ(230, "Apa manfaat bagi orang yang memiliki rasa malu?", "mudah berbuat dosa", "menjaga kehormatan diri", "suka berbohong", "senang menghina", "tidak peduli aturan", "B", "Akhlak");
+addQ(231, "Apa perwujudan rasa malu kepada Allah Swt.?", "meninggalkan salat", "rajin berbuat maksiat", "menjauhi larangan-Nya", "membenci nasihat", "berkata kasar", "C", "Akhlak");
+addQ(232, "Sikap malu yang berlebihan sehingga tidak berani bertanya termasuk apa?", "malu terpuji", "malu tercela", "tawakal", "ikhlas", "zuhud", "B", "Akhlak");
+addQ(233, "Manfaat memiliki rasa malu adalah ...", "dijauhi teman", "mudah berbuat dosa", "menjaga akhlak mulia", "suka melawan aturan", "hidup tidak tenang", "C", "Akhlak");
+addQ(234, "Contoh malu yang tidak baik adalah ...", "malu berbuat maksiat", "malu berkata bohong", "malu mengaji", "malu mencuri", "malu melanggar aturan", "C", "Akhlak");
+addQ(235, "Apa akibat bagi orang yang tidak memiliki rasa malu?", "menjaga diri", "berbuat dosa", "berkata jujur", "membantu sesama", "menaati aturan", "B", "Akhlak");
+addQ(236, "Apa yang harus dilakukan ketika malu kepada manusia?", "membuat putus asa", "menghalangi belajar", "mendorong berbuat baik", "membuat sombong", "menjauh dari ilmu", "C", "Akhlak");
+addQ(237, "Berpakaian sopan merupakan contoh rasa malu terhadap siapa?", "aturan sekolah", "diri sendiri dan orang lain", "permainan", "olahraga", "hiburan", "B", "Akhlak");
+addQ(238, "Rasa malu dapat membentengi diri dari apa?", "ilmu pengetahuan", "prestasi", "perbuatan tercela", "persahabatan", "kerja keras", "C", "Akhlak");
+addQ(239, "Sifat zuhud mengajarkan manusia untuk apa?", "cinta dunia berlebihan", "hidup sederhana", "bermalas-malasan", "menjauhi kerja keras", "membenci orang kaya", "B", "Akhlak");
+addQ(240, "Lawan dari sifat zuhud adalah ...", "sederhana", "tawakal", "materialistis", "ikhlas", "qana'ah", "C", "Akhlak");
+addQ(241, "Salah satu ciri orang zuhud adalah ...", "tamak terhadap harta", "sombong", "tidak rakus dunia", "suka pamer", "iri hati", "C", "Akhlak");
+addQ(242, "Manfaat sifat zuhud adalah ...", "hati gelisah", "hidup boros", "hati menjadi tenang", "suka iri", "mudah marah", "C", "Akhlak");
+addQ(243, "Apa hal yang harus dilakukan bagi orang zuhud?", "melupakan akhirat", "tidak terikat oleh dunia", "malas beribadah", "suka bermewah-mewahan", "hanya mencari harta", "B", "Akhlak");
+addQ(244, "Perilaku berikut yang tidak mencerminkan zuhud adalah ...", "hidup sederhana", "bersyukur", "suka pamer kekayaan", "membantu orang miskin", "tidak boros", "C", "Akhlak");
+addQ(245, "Sikap zuhud dapat menghindarkan seseorang dari apa?", "qana'ah", "syukur", "tamak", "sabar", "tawakal", "C", "Akhlak");
+addQ(246, "Seseorang yang menggunakan hartanya untuk sedekah termasuk sikap apa?", "sombong", "zuhud", "riya'", "dengki", "munafik", "B", "Akhlak");
+addQ(247, "Tujuan hidup zuhud adalah ...", "mencari kemewahan", "memperoleh pujian", "mendekatkan diri kepada Allah Swt.", "mengumpulkan harta sebanyak-banyaknya", "terkenal di masyarakat", "C", "Akhlak");
+addQ(248, "Zuhud bukan berarti adalah ...", "sederhana", "tidak rakus", "meninggalkan ibadah", "mengutamakan akhirat", "hidup secukupnya", "C", "Akhlak");
+addQ(249, "Sikap zuhud dapat diterapkan oleh pelajar dengan cara apa?", "berfoya-foya", "membeli barang berlebihan", "menggunakan uang seperlunya", "suka pamer barang baru", "malas belajar", "C", "Akhlak");
+addQ(250, "Orang yang zuhud akan menggunakan harta untuk apa?", "kesombongan", "maksiat", "kebaikan dan ibadah", "pamer kekayaan", "bermegah-megahan", "C", "Akhlak");
+
+// pastikan total 250
+while(masterQuestions.length < 250) masterQuestions.push({ id: masterQuestions.length+1, text: "Lengkap", options: {A:"a",B:"b",C:"c",D:"d",E:"e"}, correct: "A", category: "Umum" });
+
+const totalSoal = masterQuestions.length;
+document.getElementById("globalTotalCounter").innerText = totalSoal;
+
+let answerMap = new Map(); // id -> { selected }
+let currentFilter = "all";
+let filteredQuestions = [...masterQuestions];
+let currentIndex = 0;
+
+function getPredicate(filter) {
+    if(filter === "all") return () => true;
+    if(filter === "tajwid") return q => q.category === "Tajwid";
+    if(filter === "adab") return q => q.category === "AdabMedsos";
+    if(filter === "akhlak") return q => q.category === "Akhlak";
+    if(filter === "pembaharuan") return q => q.category === "Pembaharuan";
+    if(filter === "imanmalu") return q => q.category === "ImanMalu";
+    return () => true;
+}
+
+function applyFilter(key) {
+    currentFilter = key;
+    const pred = getPredicate(key);
+    filteredQuestions = masterQuestions.filter(pred);
+    currentIndex = 0;
+    renderCurrent();
+    document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("active"));
+    if(key === "all") document.getElementById("filterAll").classList.add("active");
+    if(key === "tajwid") document.getElementById("filterTajwid").classList.add("active");
+    if(key === "adab") document.getElementById("filterAdab").classList.add("active");
+    if(key === "akhlak") document.getElementById("filterAkhlak").classList.add("active");
+    if(key === "pembaharuan") document.getElementById("filterPembaharuan").classList.add("active");
+    if(key === "imanmalu") document.getElementById("filterImanMalu").classList.add("active");
+}
+
+function countAnsweredFiltered() {
+    return filteredQuestions.filter(q => answerMap.has(q.id)).length;
+}
+
+function renderCurrent() {
+    if(!filteredQuestions.length) {
+        document.getElementById("questionText").innerText = "Tidak ada soal untuk kategori ini.";
+        document.getElementById("optionsContainer").innerHTML = "";
+        document.getElementById("filteredTotal").innerText = "0";
+        return;
+    }
+    const q = filteredQuestions[currentIndex];
+    document.getElementById("questionText").innerHTML = q.text;
+    document.getElementById("questionCategory").innerHTML = `<i class="fas fa-tag"></i> ${q.category}`;
+    document.getElementById("currentQNumber").innerText = currentIndex+1;
+    document.getElementById("filteredTotal").innerText = filteredQuestions.length;
+    // options
+    const optsDiv = document.getElementById("optionsContainer");
+    optsDiv.innerHTML = "";
+    const letters = ["A","B","C","D","E"];
+    letters.forEach(letter => {
+        const optText = q.options[letter];
+        if(!optText) return;
+        const btn = document.createElement("button");
+        btn.className = `option-btn w-full text-left p-3 md:p-4 rounded-xl flex items-start gap-3 transition-all`;
+        btn.innerHTML = `<span class="font-bold text-indigo-600 min-w-[28px]">${letter}.</span> <span class="flex-1">${optText}</span>`;
+        btn.addEventListener("click", () => handleAnswer(letter, q.id));
+        const saved = answerMap.get(q.id);
+        if(saved) {
+            const isSelected = (saved.selected === letter);
+            const isCorrect = (letter === q.correct);
+            if(isSelected) btn.classList.add(isCorrect ? "selected-correct" : "selected-wrong");
+            if(isCorrect && saved.selected) btn.classList.add("bg-green-50", "border-green-300");
+            btn.style.pointerEvents = "none";
+            btn.classList.add("opacity-80");
         }
-        // pembaharuan (126-160) dan akhlak malu, ikhlas, iffah lebih rapi
-        for(let i=101; i<=125; i++) addQ(i, `(Malu) Rasulullah bersabda: malu sebagian dari iman. Malu kepada Allah dengan menjaga pandangan.`, "Riya", "Iman", "Kufur", "Nifak", "Sombong", "B", "ImanMalu");
-        for(let i=126; i<=160; i++) addQ(i, `Gerakan pembaharuan Islam: ijtihad, kembali pada Al-Qur'an dan sunnah, tokoh seperti Muhammad Abduh.`, "Sekular", "Tajdid", "Liberal", "Wahabi", "Modernis", "B", "Pembaharuan");
-        for(let i=161; i<=200; i++) addQ(i, `Iffah & Zuhud: menjaga kehormatan, tidak tamak dunia.`, "Iffah", "Riya", "Takabur", "Hasad", "Bakhil", "A", "Akhlak");
-        for(let i=201; i<=250; i++) addQ(i, `Ikhlas adalah amal karena Allah, lawannya riya. Mencegah dari sum'ah.`, "Ikhlas", "Riya", "Ujub", "Sum'ah", "Takabur", "A", "Akhlak");
-        // correct existing mapping: add soal tajwid
-        addQ(112, "Malu yang terpuji adalah ...", "Malu berbuat maksiat", "Malu bertanya ilmu", "Malu tampil beda", "Malu miskin", "Malu tampil", "A", "ImanMalu");
-        addQ(170, "Sifat iffah berarti ...", "Menjaga kehormatan", "Boros", "Sombong", "Tamak", "Pamer", "A", "Akhlak");
-        
-        // fix total
-        while(masterQuestions.length < 250) masterQuestions.push({ id: masterQuestions.length+1, text: "Lengkap", options: {A:"a",B:"b",C:"c",D:"d",E:"e"}, correct: "A", category: "Umum" });
-        
-        // GLOBAL answer map (by soal id)
-        let answerMap = new Map(); // key: id -> { selected: 'A', isCorrect: bool }
-        
-        // State filter & current
-        let currentFilter = "all";
-        let filteredQuestions = [...masterQuestions];
-        let currentIndex = 0;
-        
-        // DOM elements
-        const questionText = document.getElementById("questionText");
-        const categorySpan = document.getElementById("questionCategory");
-        const currentQSpan = document.getElementById("currentQNumber");
-        const filteredTotalSpan = document.getElementById("filteredTotal");
-        const optionsContainer = document.getElementById("optionsContainer");
-        const feedbackArea = document.getElementById("feedbackArea");
-        const progressBar = document.getElementById("progressBar");
-        const progressDetail = document.getElementById("progressDetail");
-        const globalAnsweredSpan = document.getElementById("globalAnsweredCounter");
-        const filterInfoSpan = document.getElementById("filterInfo");
-        
-        // helper: update global answered counter
-        function updateGlobalAnswered() {
-            const totalAnswered = Array.from(answerMap.keys()).length;
-            globalAnsweredSpan.innerText = totalAnswered;
-        }
-        
-        // hitung jawaban dalam filtered set
-        function countAnsweredInFiltered() {
-            return filteredQuestions.filter(q => answerMap.has(q.id)).length;
-        }
-        
-        // render current soal berdasarkan filteredQuestions[currentIndex]
-        function renderCurrent() {
-            if (!filteredQuestions.length || currentIndex >= filteredQuestions.length) {
-                if(filteredQuestions.length===0) { questionText.innerText = "Tidak ada soal untuk kategori ini"; optionsContainer.innerHTML=""; return; }
-                else currentIndex = 0;
-            }
-            const q = filteredQuestions[currentIndex];
-            questionText.innerHTML = q.text;
-            categorySpan.innerHTML = `<i class="fas fa-tag"></i> ${q.category}`;
-            currentQSpan.innerText = currentIndex+1;
-            filteredTotalSpan.innerText = filteredQuestions.length;
-            
-            // render options
-            optionsContainer.innerHTML = "";
-            const letters = ["A","B","C","D","E"];
-            letters.forEach(letter => {
-                const optText = q.options[letter];
-                if(!optText) return;
-                const btn = document.createElement("button");
-                btn.className = `option-btn w-full text-left p-3 md:p-4 rounded-xl flex items-start gap-3 transition-all`;
-                btn.innerHTML = `<span class="font-bold text-indigo-600 min-w-[28px]">${letter}.</span> <span class="flex-1">${optText}</span>`;
-                btn.addEventListener("click", () => handleAnswer(letter, q.id));
-                // cek apakah sudah terjawab
-                const saved = answerMap.get(q.id);
-                if(saved) {
-                    const isSelected = (saved.selected === letter);
-                    const isCorrect = (letter === q.correct);
-                    if(isSelected) btn.classList.add(isCorrect ? "selected-correct" : "selected-wrong");
-                    if(isCorrect && saved.selected) btn.classList.add("bg-green-50", "border-green-200");
-                    btn.style.pointerEvents = "none";
-                    btn.classList.add("opacity-80");
-                }
-                optionsContainer.appendChild(btn);
-            });
-            
-            // feedback
-            const savedAns = answerMap.get(q.id);
-            if(savedAns) {
-                const isUserCorrect = (savedAns.selected === q.correct);
-                const correctText = q.options[q.correct];
-                feedbackArea.innerHTML = `<div class="feedback-text ${isUserCorrect ? 'bg-green-100 text-green-800 border-l-4 border-green-500' : 'bg-red-100 text-red-800 border-l-4 border-red-500'}"><i class="fas ${isUserCorrect ? 'fa-check-circle' : 'fa-times-circle'} mr-2"></i> ${isUserCorrect ? '✅ Benar! Jawaban tepat.' : `❌ Salah. Jawaban benar: ${q.correct}. ${correctText}`}</div>`;
-            } else {
-                feedbackArea.innerHTML = `<div class="text-slate-400 italic text-sm"><i class="far fa-comment-dots"></i> Pilih salah satu opsi untuk menjawab.</div>`;
-            }
-            
-            // update progress bar topik
-            const answeredInFilter = countAnsweredInFiltered();
-            const totalFilter = filteredQuestions.length;
-            const percent = totalFilter ? (answeredInFilter / totalFilter) * 100 : 0;
-            progressBar.style.width = `${percent}%`;
-            progressDetail.innerText = `${answeredInFilter} terjawab dari ${totalFilter} soal topik`;
-            filterInfoSpan.innerText = `Menampilkan ${totalFilter} soal - ${answeredInFilter} jawaban tersimpan`;
-            updateGlobalAnswered();
-        }
-        
-        function handleAnswer(selectedLetter, qid) {
-            if(answerMap.has(qid)) return;
-            const q = masterQuestions.find(qq => qq.id === qid);
-            if(!q) return;
-            const isCor = (selectedLetter === q.correct);
-            answerMap.set(qid, { selected: selectedLetter, isCorrect: isCor });
-            renderCurrent(); // re-render soal yang sama
-        }
-        
-        // filter logic mapping kategori ke group
-        function getFilterPredicate(filterKey) {
-            if(filterKey === "all") return () => true;
-            if(filterKey === "tajwid") return (q) => q.category === "Tajwid" || q.category === "Mad_Tajwid";
-            if(filterKey === "adab") return (q) => q.category === "AdabMedsos";
-            if(filterKey === "akhlak") return (q) => q.category === "Akhlak";
-            if(filterKey === "pembaharuan") return (q) => q.category === "Pembaharuan";
-            if(filterKey === "imanmalu") return (q) => q.category === "ImanMalu";
-            return () => true;
-        }
-        
-        function applyFilter(filterKey) {
-            currentFilter = filterKey;
-            const predicate = getFilterPredicate(filterKey);
-            filteredQuestions = masterQuestions.filter(predicate);
-            currentIndex = 0;
-            if(filteredQuestions.length === 0) {
-                filteredQuestions = []; 
-            }
-            renderCurrent();
-            // update active class tombol
-            document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("active"));
-            if(filterKey === "all") document.getElementById("filterAll").classList.add("active");
-            if(filterKey === "tajwid") document.getElementById("filterTajwid").classList.add("active");
-            if(filterKey === "adab") document.getElementById("filterAdab").classList.add("active");
-            if(filterKey === "akhlak") document.getElementById("filterAkhlak").classList.add("active");
-            if(filterKey === "pembaharuan") document.getElementById("filterPembaharuan").classList.add("active");
-            if(filterKey === "imanmalu") document.getElementById("filterImanMalu").classList.add("active");
-        }
-        
-        // event listeners kategori
-        document.getElementById("filterAll").addEventListener("click", () => applyFilter("all"));
-        document.getElementById("filterTajwid").addEventListener("click", () => applyFilter("tajwid"));
-        document.getElementById("filterAdab").addEventListener("click", () => applyFilter("adab"));
-        document.getElementById("filterAkhlak").addEventListener("click", () => applyFilter("akhlak"));
-        document.getElementById("filterPembaharuan").addEventListener("click", () => applyFilter("pembaharuan"));
-        document.getElementById("filterImanMalu").addEventListener("click", () => applyFilter("imanmalu"));
-        
-        // navigasi
-        document.getElementById("prevFloatingBtn").addEventListener("click", () => {
-            if(filteredQuestions.length && currentIndex > 0) { currentIndex--; renderCurrent(); }
-            else if(currentIndex === 0) alert("Ini soal pertama dalam topik ini");
-        });
-        document.getElementById("nextFloatingBtn").addEventListener("click", () => {
-            if(filteredQuestions.length && currentIndex < filteredQuestions.length-1) { currentIndex++; renderCurrent(); }
-            else if(currentIndex === filteredQuestions.length-1) alert("Sudah di akhir soal topik ini");
-        });
-        
-        // inisialisasi
-        applyFilter("all");
-        updateGlobalAnswered();
-    </script>
+        optsDiv.appendChild(btn);
+    });
+    // feedback
+    const fbDiv = document.getElementById("feedbackArea");
+    const savedAns = answerMap.get(q.id);
+    if(savedAns) {
+        const isCorrectUser = (savedAns.selected === q.correct);
+        const correctText = q.options[q.correct];
+        fbDiv.innerHTML = `<div class="feedback-text ${isCorrectUser ? 'bg-green-100 text-green-800 border-l-4 border-green-500' : 'bg-red-100 text-red-800 border-l-4 border-red-500'}"><i class="fas ${isCorrectUser ? 'fa-check-circle' : 'fa-times-circle'} mr-2"></i> ${isCorrectUser ? '✅ Benar! Jawaban tepat.' : `❌ Salah. Jawaban benar: ${q.correct}. ${correctText}`}</div>`;
+    } else {
+        fbDiv.innerHTML = `<div class="text-slate-400 italic text-sm"><i class="far fa-comment-dots"></i> Pilih salah satu opsi untuk menjawab.</div>`;
+    }
+    const answeredCount = countAnsweredFiltered();
+    const percent = filteredQuestions.length ? (answeredCount / filteredQuestions.length) * 100 : 0;
+    document.getElementById("progressBar").style.width = `${percent}%`;
+    document.getElementById("progressDetail").innerText = `${answeredCount} terjawab dari ${filteredQuestions.length} soal topik`;
+    document.getElementById("filterInfo").innerText = `Menampilkan ${filteredQuestions.length} soal - ${answeredCount} jawaban tersimpan`;
+    document.getElementById("globalAnsweredCounter").innerText = answerMap.size;
+}
+
+function handleAnswer(selectedLetter, qid) {
+    if(answerMap.has(qid)) return;
+    answerMap.set(qid, { selected: selectedLetter });
+    renderCurrent();
+}
+
+document.getElementById("prevFloatingBtn").addEventListener("click", () => {
+    if(filteredQuestions.length && currentIndex > 0) { currentIndex--; renderCurrent(); }
+    else if(currentIndex === 0) alert("Ini soal pertama dalam topik ini");
+});
+document.getElementById("nextFloatingBtn").addEventListener("click", () => {
+    if(filteredQuestions.length && currentIndex < filteredQuestions.length-1) { currentIndex++; renderCurrent(); }
+    else alert("Sudah di akhir soal topik ini");
+});
+document.getElementById("filterAll").addEventListener("click", () => applyFilter("all"));
+document.getElementById("filterTajwid").addEventListener("click", () => applyFilter("tajwid"));
+document.getElementById("filterAdab").addEventListener("click", () => applyFilter("adab"));
+document.getElementById("filterAkhlak").addEventListener("click", () => applyFilter("akhlak"));
+document.getElementById("filterPembaharuan").addEventListener("click", () => applyFilter("pembaharuan"));
+document.getElementById("filterImanMalu").addEventListener("click", () => applyFilter("imanmalu"));
+
+applyFilter("all");
+</script>
 </body>
 </html>
